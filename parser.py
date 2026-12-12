@@ -33,7 +33,7 @@ class Parser:
         return res
 
     def factor(self) -> Node:
-        if self.tok == Symbol("LPAREN"):
+        if self.tok.sym == Symbol("LPAREN"):
             self._consume()
             res = self.expr()
             self._expect(Symbol("RPAREN"))
@@ -50,7 +50,7 @@ class Parser:
         self.tok = next(self.tokens, None)
 
     def _expect(self, expected: Symbol) -> None:
-        if self.tok != expected:
+        if self.tok.sym != expected:
             raise SyntaxError(f"{self.tok!r}: invalid token, expected {expected}")
         self._consume()
 
