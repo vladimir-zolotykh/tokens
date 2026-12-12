@@ -13,6 +13,9 @@ class Num(Node):
         super().__init__()
         self.val = val
 
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({self.val})"
+
     def __float__(self) -> float:
         return self.val
 
@@ -22,6 +25,9 @@ class BinaryOp(Node):
         super().__init__()
         self.left = left
         self.right = right
+
+    def __repr__(self):
+        return f"{type(self).__name__}({repr(self.left)}, {repr(self.right)})"
 
     def __float__(self) -> float:
         return self.op(float(self.left), float(self.right))
