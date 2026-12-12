@@ -19,22 +19,22 @@ class Parser:
 
     def expr(self) -> Node:
         res = self.term()
-        while (tok := self.tok) and tok.sym in (Symbol("PLUS"), Symbol("MINUS")):
+        while (tok := self.tok) and tok in (Symbol("PLUS"), Symbol("MINUS")):
             self._consume()
             right = self.term()
-            res = Plus(res, right) if tok.sym == Symbol("PLUS") else Minus(res, right)
+            res = Plus(res, right) if tok == Symbol("PLUS") else Minus(res, right)
         return res
 
     def term(self) -> Node:
         res = self.factor()
-        while (tok := self.tok) and tok.sym in (Symbol("MUL"), Symbol("DIV")):
+        while (tok := self.tok) and tok in (Symbol("MUL"), Symbol("DIV")):
             self._consume()
             right = self.factor()
-            res = Mul(res, right) if tok.sym == Symbol("MUL") else Div(res, right)
+            res = Mul(res, right) if tok == Symbol("MUL") else Div(res, right)
         return res
 
     def factor(self) -> Node:
-        if self.tok.sym == Symbol("LPAREN"):
+        if self.tok == Symbol("LPAREN"):
             self._consume()
             res = self.expr()
             self._expect(Symbol("RPAREN"))
@@ -51,7 +51,7 @@ class Parser:
         self.tok = next(self.tokens, None)
 
     def _expect(self, expected: Symbol) -> None:
-        if self.tok.sym != expected:
+        if self.tok != expected:
             raise SyntaxError(f"{self.tok!r}: invalid token, expected {expected}")
         self._consume()
 
