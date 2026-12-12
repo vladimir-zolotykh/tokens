@@ -13,7 +13,7 @@ class Num(Node):
         super().__init__()
         self.val = val
 
-    def __float__(self):
+    def __float__(self) -> float:
         return self.val
 
 
@@ -23,7 +23,7 @@ class BinaryOp(Node):
         self.left = left
         self.right = right
 
-    def __float__(self):
+    def __float__(self) -> float:
         return self.op(float(self.left), float(self.right))
 
 
