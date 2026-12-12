@@ -17,7 +17,7 @@ class Symbol:
         return cls._symbols[name]
 
     def __repr__(self):
-        return f"{type(self).__name__}({self.name}, {self.pat})"
+        return f"{type(self).__name__}({self.name})"
 
 
 class Token:
@@ -26,7 +26,10 @@ class Token:
         self.val = val
 
     def __repr__(self):
-        return f"{type(self).__name__}({self.sym}, {self.val})"
+        if self.val != self.sym.pat:
+            return f"{type(self).__name__}({self.sym}, {self.val})"
+        else:
+            return f"{type(self).__name__}({self.sym.name})"
 
 
 PATTERNS = {
