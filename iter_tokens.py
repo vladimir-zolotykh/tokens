@@ -16,6 +16,14 @@ class Symbol:
             cls._symbols[name] = sym
         return cls._symbols[name]
 
+    def __eq__(self, other) -> bool:
+        if isinstance(other, Symbol):
+            return self.__dict__ == other.__dict__
+        elif isinstance(other, str):
+            return self.name == other
+        else:
+            return NotImplemented
+
     def __repr__(self):
         return f"{type(self).__name__}({self.name})"
 
@@ -24,6 +32,14 @@ class Token:
     def __init__(self, sym: Symbol, val: str | float):
         self.sym = sym
         self.val = val
+
+    def __eq__(self, other) -> bool:
+        if isinstance(other, Token):
+            return self.__dict__ == other.__dict__
+        elif isinstance(other, Symbol):
+            return self.sym == other
+        else:
+            return NotImplemented
 
     def __repr__(self):
         s = f"{type(self).__name__}({self.sym.name}"
