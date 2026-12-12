@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
+from textwrap import dedent
 from iter_tokens import iter_tokens, Symbol, Token
 from node import Node, Num, Plus, Minus, Mul, Div
 
@@ -58,3 +59,13 @@ class Parser:
 if __name__ == "__main__":
     n: Node = Parser().parse("2 + (3 * 4) + 5")
     print(n)
+
+
+def test_parse(capsys):
+    n: Node = Parser().parse("2 + (3 * 4) + 5")
+    print(n)
+    assert capsys.readouterr().out == dedent(
+        """\
+Plus(Plus(Num(2.0), Mul(Num(3.0), Num(4.0))), Num(5.0))
+"""
+    )
