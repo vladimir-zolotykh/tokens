@@ -26,10 +26,8 @@ class Token:
         self.val = val
 
     def __repr__(self):
-        if self.val != self.sym.pat:
-            return f"{type(self).__name__}({self.sym}, {self.val})"
-        else:
-            return f"{type(self).__name__}({self.sym.name})"
+        s = f"{type(self).__name__}({self.sym.name}"
+        return s + f", {self.val})" if self.val != self.sym.pat[-1] else s + ")"
 
 
 PATTERNS = {
@@ -45,7 +43,11 @@ PATTERNS = {
 
 
 def get_masterpat(patterns=PATTERNS):
-    return "|".join(rf"(?P<{sym}>{pat})" for sym, pat in patterns.items())
+    return "|".join(
+        rf"(?P<{sym.name}>{sym.pat})"
+        for name, pat in patterns.items()
+        for sym in [Symbol(name, pat)]
+    )
 
 
 def iter_tokens(sexpr: str) -> Iterator[Token]:
