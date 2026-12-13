@@ -38,6 +38,8 @@ class Token:
             return self.__dict__ == other.__dict__
         elif isinstance(other, Symbol):
             return self.sym == other
+        elif isinstance(other, str):
+            return self.sym.name == other
         else:
             return NotImplemented
 

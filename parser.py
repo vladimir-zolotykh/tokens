@@ -19,25 +19,25 @@ class Parser:
 
     def expr(self) -> Node:
         res = self.term()
-        while (tok := self.tok) and tok in (Symbol("PLUS"), Symbol("MINUS")):
+        while (tok := self.tok) and tok in ("PLUS", "MINUS"):
             self._consume()
             right = self.term()
-            res = Plus(res, right) if tok == Symbol("PLUS") else Minus(res, right)
+            res = Plus(res, right) if tok == "PLUS" else Minus(res, right)
         return res
 
     def term(self) -> Node:
         res = self.factor()
-        while (tok := self.tok) and tok in (Symbol("MUL"), Symbol("DIV")):
+        while (tok := self.tok) and tok in ("MUL", "DIV"):
             self._consume()
             right = self.factor()
-            res = Mul(res, right) if tok == Symbol("MUL") else Div(res, right)
+            res = Mul(res, right) if tok == "MUL" else Div(res, right)
         return res
 
     def factor(self) -> Node:
-        if self.tok == Symbol("LPAREN"):
+        if self.tok == "LPAREN":
             self._consume()
             res = self.expr()
-            self._expect(Symbol("RPAREN"))
+            self._expect("RPAREN")
         else:
             res = Num(float(self.tok.val))
             self._consume()
