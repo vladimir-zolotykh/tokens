@@ -22,16 +22,14 @@ class Parser:
         res = self.term()
         while (tok := self.tok) and tok in ("PLUS", "MINUS"):
             self._consume()
-            right = self.term()
-            res = Plus(res, right) if tok == "PLUS" else Minus(res, right)
+            res = (Plus if tok == "PLUS" else Minus)(res, self.term())
         return res
 
     def term(self) -> Node:
         res = self.factor()
         while (tok := self.tok) and tok in ("MUL", "DIV"):
             self._consume()
-            right = self.factor()
-            res = Mul(res, right) if tok == "MUL" else Div(res, right)
+            res = (Mul if tok == "MUL" else Div)(res, self.factor())
         return res
 
     def factor(self) -> Node:
