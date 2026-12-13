@@ -14,7 +14,7 @@ def test_symbol_singleton():
 def test_masterpat():
     assert get_masterpat() == (
         "(?P<NUM>\\d+)|(?P<WS>\\s+)|(?P<LPAREN>\\()|(?P<RPAREN>\\))|"
-        "(?P<PLUS>\\+)|(?P<MIMUS>-)|(?P<MUL>\\*)|(?P<DIV>/)"
+        "(?P<PLUS>\\+)|(?P<MINUS>-)|(?P<MUL>\\*)|(?P<DIV>/)"
     )
 
 

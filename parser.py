@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
 from textwrap import dedent
+import pytest
 from iter_tokens import iter_tokens, Symbol, Token
 from node import Node, Num, Plus, Minus, Mul, Div
 
@@ -70,3 +71,20 @@ def test_parse(capsys):
 Plus(Plus(Num(2.0), Mul(Num(3.0), Num(4.0))), Num(5.0))
 """
     )
+
+
+@pytest.mark.parametrize(
+    "sexpr",
+    [
+        "2 + (3 * 4) + 5",
+        "2 + 3",
+        "2",
+        "3 - 1",
+        "2 + (3 * 4) - 5",
+        "2 + (3 * 4) / 2",
+    ],
+)
+def test_node_float(sexpr):
+    expected = eval(sexpr)
+    n: Node = Parser().parse(sexpr)
+    assert float(n) == expected

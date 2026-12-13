@@ -54,7 +54,7 @@ PATTERNS = {
     "LPAREN": r"\(",
     "RPAREN": r"\)",
     "PLUS": r"\+",
-    "MIMUS": r"-",
+    "MINUS": r"-",
     "MUL": r"\*",
     "DIV": r"/",
 }
