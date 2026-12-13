@@ -30,7 +30,7 @@ class BinaryOp(Node):
         return f"{type(self).__name__}({repr(self.left)}, {repr(self.right)})"
 
     def __float__(self) -> float:
-        return self.op(float(self.left), float(self.right))
+        return self._op(float(self.left), float(self.right))
 
 
 class Plus(BinaryOp):
