@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
 from textwrap import dedent
+import re
 import pytest
 from iter_tokens import iter_tokens, Symbol, Token
 from node import Node, Num, Plus, Minus, Mul, Div
@@ -38,8 +39,11 @@ class Parser:
             res = self.expr()
             self._expect("RPAREN")
         else:
-            res = Num(float(self.tok.val))
-            self._consume()
+            if self.tok == "NUM":
+                res = Num(float(self.tok.val))
+                self._consume()
+            else:
+                raise SyntaxError(f"{self.tok!r}: invalid token, expected NUM")
         return res
 
     def _advance(self) -> Token:
@@ -49,7 +53,7 @@ class Parser:
     def _consume(self) -> None:
         self.tok = next(self.tokens, None)
 
-    def _expect(self, expected: Symbol) -> None:
+    def _expect(self, expected: Symbol | str) -> None:
         if self.tok != expected:
             raise SyntaxError(f"{self.tok!r}: invalid token, expected {expected}")
         self._consume()
@@ -69,6 +73,13 @@ def test_parse(capsys):
 Plus(Plus(Num(2.0), Mul(Num(3.0), Num(4.0))), Num(5.0))
 """
     )
+
+
+def test_parse_expect_rparen():
+    with pytest.raises(
+        SyntaxError, match=re.escape("Token(RPAREN): invalid token, expected NUM")
+    ):
+        Parser().parse("(2 + )")
 
 
 @pytest.mark.parametrize(
