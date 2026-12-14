@@ -1,12 +1,39 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+import warnings
 
 
 class BunchMeta(type):
     def __new__(mcls, clsname, bases, clsdict):
+        defaults = {}
 
-        return super().__new__(mcls, clsdict, bases, clsdict)
+        def __init__(self, **kwargs):
+            for key, val in defaults.items():
+                setattr(self, key, kwargs.pop(key) if key in kwargs else val)
+            if kwargs:
+                kws = ", ".join(f"{k}={v}" for k, v in kwargs.items())
+                warnings.warn(f"Arguments {kws} supplied, but not used")
+
+        def __repr__(self):
+            kws = ", ".join(
+                f"{k}={v2}"
+                for k, v in defaults.items()
+                if v != (v2 := getattr(self, k))
+            )
+            return f"{type(self).__name__}({kws})"
+
+        newdict = {"__slots__": [], "__init__": __init__, "__repr__": __repr__}
+        for key, val in clsdict.items():
+            if key[:2] == "__" and key[-2:] == "__":
+                if key in newdict:
+                    raise TypeError(f"cannot overwrite {key}")
+                newdict[key] = val
+            else:
+                defaults[key] = val
+        newdict["__slots__"] = defaults
+        newdict.update(defaults)
+        return super().__new__(mcls, clsdict, bases, newdict)
 
 
 class Bunch(metaclass=BunchMeta):
