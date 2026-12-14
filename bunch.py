@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 import warnings
+from textwrap import dedent
 
 
 class BunchMeta(type):
@@ -32,8 +33,7 @@ class BunchMeta(type):
             else:
                 defaults[key] = val
         newdict["__slots__"] = defaults
-        newdict.update(defaults)
-        return super().__new__(mcls, clsdict, bases, newdict)
+        return super().__new__(mcls, clsname, bases, newdict)
 
 
 class Bunch(metaclass=BunchMeta):
@@ -44,6 +44,17 @@ class Point(Bunch):
     x = 0.0
     y = 0.0
     color = "yellow"
+
+
+def test_bunch_base(capsys):
+    print(Point())
+    print(Point(color="red"))
+    assert capsys.readouterr().out == dedent(
+        """\
+Point()
+Point(color=red)
+"""
+    )
 
 
 if __name__ == "__main__":
