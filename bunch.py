@@ -15,8 +15,8 @@ class BunchMeta(type):
             for key, val in defaults.items():
                 setattr(self, key, kwargs.pop(key) if key in kwargs else val)
             if kwargs:
-                kws = ", ".join(f"{k}={v}" for k, v in kwargs.items())
-                warnings.warn(f"Arguments {kws} supplied, but not used")
+                kws = ", ".join(f"{k!r}" for k in kwargs.values())
+                warnings.warn(f"No slots left for {kws}")
 
         def __repr__(self):
             kws = ", ".join(
@@ -66,7 +66,8 @@ def test_bunch_extra_arguments():
         color = "yellow"
 
     with pytest.raises(
-        UserWarning, match="Arguments shape=circle supplied, but not used"
+        UserWarning,
+        match="No slots left for 'circle'",
     ):
         Point(x=1.0, shape="circle")
 
