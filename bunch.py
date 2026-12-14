@@ -59,6 +59,15 @@ def test_bunch_extra_arguments():
         Point(x=1.0, shape="circle")
 
 
+def test_bunch_cannot_overwrite():
+
+    with pytest.raises(TypeError, match="cannot overwrite __init__"):
+
+        class Point(Bunch):
+            def __init__(self, *args):
+                pass
+
+
 def test_bunch_base(capsys):
     print(Point())
     print(Point(color="red"))
