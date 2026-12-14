@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+import re
 import warnings
 from textwrap import dedent
 import pytest
@@ -45,6 +46,17 @@ class Point(Bunch):
     x = 0.0
     y = 0.0
     color = "yellow"
+
+
+def test_bunch_no_slots_left():
+    class Point(Bunch):
+        x = 0.0
+
+    p = Point()
+    with pytest.raises(
+        AttributeError, match=re.escape("'Point' object has no attribute 'z'")
+    ):
+        p.z = 2
 
 
 def test_bunch_extra_arguments():
