@@ -48,6 +48,18 @@ class Point(Bunch):
     color = "yellow"
 
 
+def test_bunch_def_dunder():
+    class Exercise(Bunch):
+        name = "squat"
+        weight = 82.5
+
+        def __str__(self):
+            return f"{type(self).__name__}({self.name!r}, {self.weight})"
+
+    e = Exercise()
+    assert str(e) == "Exercise('squat', 82.5)"
+
+
 def test_bunch_no_slots_left():
     class Point(Bunch):
         x = 0.0
