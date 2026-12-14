@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 import warnings
 from textwrap import dedent
+import pytest
 
 
 class BunchMeta(type):
@@ -44,6 +45,18 @@ class Point(Bunch):
     x = 0.0
     y = 0.0
     color = "yellow"
+
+
+def test_bunch_extra_arguments():
+    class Point(Bunch):
+        x = 0.0
+        y = 0.0
+        color = "yellow"
+
+    with pytest.raises(
+        UserWarning, match="Arguments shape=circle supplied, but not used"
+    ):
+        Point(x=1.0, shape="circle")
 
 
 def test_bunch_base(capsys):
