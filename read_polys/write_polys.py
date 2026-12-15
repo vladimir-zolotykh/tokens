@@ -31,6 +31,10 @@ class Point:
         else:
             return NotImplemented
 
+    @property
+    def size(self):
+        return struct.calcsize("<dd")
+
     def pack(self) -> bytes:
         return struct.pack("<dd", self.x, self.y)
 
@@ -52,6 +56,10 @@ class Bbox:
 
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.p1)}, {repr(self.p2)})"
+
+    @property
+    def size(self):
+        return self.p1.size + self.p2.size
 
     def pack(self) -> bytes:
         return self.p1.pack() + self.p2.pack()
@@ -80,6 +88,10 @@ class Header:
         self.magic = magic
         self.bbox = bbox
         self.num_polys = num_polys
+
+    @property
+    def size(self):
+        return struct.calcsize("<i") + self.bbox.size + struct.calcsize("<i")
 
     def pack(self) -> bytes:
         return (
