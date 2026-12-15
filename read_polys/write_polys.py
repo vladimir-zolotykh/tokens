@@ -18,37 +18,49 @@ POLYS = [
 
 
 class Field:
+    def __init__(self, offset: int):
+        self.offset = offset
+
     def __set_name__(self, owner, name):
         self._name = name
 
     def __get__(self, instance, owner=None):
         if instance in None:
             return self
+        return self.fetch(instance)
 
     def __set__(self, instance, val):
-        instance.__dict__[self._name] = val
+        self.drop(instance, val)
 
 
 class FieldFmt(Field):
-    def __init__(self, fmt: str):
+    def __init__(self, offset: int, fmt: str):
+        super().__init__(offset)
         self.fmt = fmt
 
+    def uu(self, instance):
+        return slice(self.offset, self.offset + struct.calcsize(self.fmt))
+
     def fetch(self, instance):
-        pass
+        return struct.unpack_from(self.fmt, instance._buf[self.uu])
 
     def drop(self, instance, val):
-        pass
+        instance._buf[self.uu] = struct.pack(self.fmt, val)
 
 
 class FieldTyp(Field):
-    def __init__(self, typ: type):
+    def __init__(self, offset: int, typ: type):
+        super().__init__(offset)
         self.typ = typ
 
+    def uu(self, instance):
+        return slice(self.offset, self._size)
+
     def fetch(self, instance):
-        pass
+        return self.typ(instance[self.uu(instance)])
 
     def drop(self, instance, val):
-        pass
+        instance._buf[self.uu(instance)] = val._buf
 
 
 class SizeMeta(type):
@@ -86,8 +98,8 @@ class Point(metaclass=SizeMeta):
 class Bbox(metaclass=SizeMeta):
     _size = 2 * Point.size
 
-    p1 = FieldTypy(Point)
-    p2 = FieldTypy(Point)
+    p1 = FieldTyp(Point)
+    p2 = FieldTyp(Point)
 
     def __init__(self, p1: Point, p2: Point):
         self.p1 = p1
