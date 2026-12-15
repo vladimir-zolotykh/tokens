@@ -30,6 +30,9 @@ class Point:
         else:
             return NotImplemented
 
+    def pack(self) -> bytes:
+        return struct.pack("<dd", self.x, self.y)
+
 
 class Bbox:
     def __init__(self, p1: Point, p2: Point):
@@ -45,6 +48,9 @@ class Bbox:
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.p1)}, {repr(self.p2)})"
 
+    def pack(self) -> bytes:
+        return self.p1.pack() + self.p2.pack()
+
 
 def get_bbox(polys: PolysType = POLYS) -> Bbox:
     x1 = min(x for x, _ in chain(*POLYS))
@@ -54,7 +60,27 @@ def get_bbox(polys: PolysType = POLYS) -> Bbox:
     return Bbox(Point(x1, y1), Point(x2, y2))
 
 
-def test_write_polys_bbox():
+def test_get_bbox():
     p1 = Point(0.5, 0.5)
     p2 = Point(7.0, 9.2)
     assert Bbox(p1, p2) == get_bbox(POLYS)
+
+
+class Header:
+    def __init__(self, magic: int, bbox: Bbox, num_polys: int):
+        self.magic = magic
+        self.bbox = bbox
+        self.num_polys = num_polys
+
+    def pack(self) -> bytes:
+        return (
+            struct.pack("<i", self.magic)
+            + self.bbox.pack()
+            + struct.pack("<i", self.num_polys)
+        )
+
+
+if __name__ == "__main__":
+    hdr = Header(0x1234, get_bbox(POLYS), len(POLYS))
+    with open("polys.dat", "wb") as f:
+        f.write(hdr.pack())
