@@ -17,7 +17,15 @@ POLYS = [
 ]
 
 
-class Point:
+class SizeMeta(type):
+    @property
+    def size(cls):
+        return cls._size
+
+
+class Point(metaclass=SizeMeta):
+    _size = struct.calcsize("<dd")
+
     def __init__(self, x: float, y: float):
         self.x = x
         self.y = y
@@ -31,10 +39,6 @@ class Point:
         else:
             return NotImplemented
 
-    @property
-    def size(self):
-        return struct.calcsize("<dd")
-
     def pack(self) -> bytes:
         return struct.pack("<dd", self.x, self.y)
 
@@ -43,7 +47,9 @@ class Point:
         return cls(*struct.unpack_from("<dd", buf[0:16]))
 
 
-class Bbox:
+class Bbox(metaclass=SizeMeta):
+    _size = 2 * Point.size
+
     def __init__(self, p1: Point, p2: Point):
         self.p1 = p1
         self.p2 = p2
@@ -56,10 +62,6 @@ class Bbox:
 
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.p1)}, {repr(self.p2)})"
-
-    @property
-    def size(self):
-        return self.p1.size + self.p2.size
 
     def pack(self) -> bytes:
         return self.p1.pack() + self.p2.pack()
@@ -83,15 +85,16 @@ def test_get_bbox():
     assert Bbox(p1, p2) == get_bbox(POLYS)
 
 
-class Header:
+class Header(metaclass=SizeMeta):
+    _size = 2 * struct.calcsize("<i") + Bbox.size
+
     def __init__(self, magic: int, bbox: Bbox, num_polys: int):
         self.magic = magic
         self.bbox = bbox
         self.num_polys = num_polys
 
-    @property
-    def size(self):
-        return struct.calcsize("<i") + self.bbox.size + struct.calcsize("<i")
+    def __repr__(self):
+        return f"{type(self).__name__}({repr(self.magic)}, {repr(self.bbox)}, {repr(self.num_polys)})"
 
     def pack(self) -> bytes:
         return (
@@ -103,17 +106,16 @@ class Header:
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
         buf = memoryview(f.read(cls.size))
-        magic = struct.unpack_from("<i", buf[0:4])
+        magic = struct.unpack_from("<i", buf[0:4])[0]
         bbox = Bbox.from_buf(buf[4:36])
-        num_polys = struct.unpack_from("<i", buf[36:40])
-        return Bbox(magic, bbox, num_polys)
+        num_polys = struct.unpack_from("<i", buf[36:40])[0]
+        return Header(magic, bbox, num_polys)
 
 
 if __name__ == "__main__":
-    hdr = Header(0x1234, get_bbox(POLYS), len(POLYS))
+    hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
     with open("polys.dat", "wb") as f:
-        f.write(hdr.pack())
-    del hdr
+        f.write(hdr1.pack())
     with open("polys.dat", "rb") as f:
-        hdr = Header.from_file(f)
-        print(hdr)
+        hdr2 = Header.from_file(f)
+    assert str(hdr1) == str(hdr2)
