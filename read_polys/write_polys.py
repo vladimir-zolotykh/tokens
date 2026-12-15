@@ -24,11 +24,26 @@ class Point:
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.x)}, {repr(self.y)})"
 
+    def __eq__(self, other):
+        if isinstance(other, type(self)):
+            return self.__dict__ == other.__dict__
+        else:
+            return NotImplemented
+
 
 class Bbox:
     def __init__(self, p1: Point, p2: Point):
         self.p1 = p1
         self.p2 = p2
+
+    def __eq__(self, other):
+        if isinstance(other, type(self)):
+            return self.__dict__ == other.__dict__
+        else:
+            return NotImplemented
+
+    def __repr__(self):
+        return f"{type(self).__name__}({repr(self.p1)}, {repr(self.p2)})"
 
 
 def get_bbox(polys: PolysType = POLYS) -> Bbox:
@@ -37,3 +52,9 @@ def get_bbox(polys: PolysType = POLYS) -> Bbox:
     x2 = max(x for x, _ in chain(*POLYS))
     y2 = max(y for _, y in chain(*POLYS))
     return Bbox(Point(x1, y1), Point(x2, y2))
+
+
+def test_write_polys_bbox():
+    p1 = Point(0.5, 0.5)
+    p2 = Point(7.0, 9.2)
+    assert Bbox(p1, p2) == get_bbox(POLYS)
