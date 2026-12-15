@@ -17,6 +17,40 @@ POLYS = [
 ]
 
 
+class Field:
+    def __set_name__(self, owner, name):
+        self._name = name
+
+    def __get__(self, instance, owner=None):
+        if instance in None:
+            return self
+
+    def __set__(self, instance, val):
+        instance.__dict__[self._name] = val
+
+
+class FieldFmt(Field):
+    def __init__(self, fmt: str):
+        self.fmt = fmt
+
+    def fetch(self, instance):
+        pass
+
+    def drop(self, instance, val):
+        pass
+
+
+class FieldTyp(Field):
+    def __init__(self, typ: type):
+        self.typ = typ
+
+    def fetch(self, instance):
+        pass
+
+    def drop(self, instance, val):
+        pass
+
+
 class SizeMeta(type):
     @property
     def size(cls):
@@ -25,6 +59,8 @@ class SizeMeta(type):
 
 class Point(metaclass=SizeMeta):
     _size = struct.calcsize("<dd")
+    x = FieldFmt("<d")
+    y = FieldFmt("<d")
 
     def __init__(self, x: float, y: float):
         self.x = x
@@ -49,6 +85,9 @@ class Point(metaclass=SizeMeta):
 
 class Bbox(metaclass=SizeMeta):
     _size = 2 * Point.size
+
+    p1 = FieldTypy(Point)
+    p2 = FieldTypy(Point)
 
     def __init__(self, p1: Point, p2: Point):
         self.p1 = p1
@@ -87,6 +126,9 @@ def test_get_bbox():
 
 class Header(metaclass=SizeMeta):
     _size = 2 * struct.calcsize("<i") + Bbox.size
+    magic = FieldFmt("<i")
+    bbox = FieldTyp(Bbox)
+    num_polys = FieldFmt("<i")
 
     def __init__(self, magic: int, bbox: Bbox, num_polys: int):
         self.magic = magic
