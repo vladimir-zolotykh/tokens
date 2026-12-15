@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+from typing import BinaryIO, Self
 from itertools import chain
 
 
@@ -33,6 +34,10 @@ class Point:
     def pack(self) -> bytes:
         return struct.pack("<dd", self.x, self.y)
 
+    @classmethod
+    def from_buf(cls, buf: memoryview | bytes) -> Self:
+        return cls(*struct.unpack_from("<dd", buf[0:16]))
+
 
 class Bbox:
     def __init__(self, p1: Point, p2: Point):
@@ -50,6 +55,10 @@ class Bbox:
 
     def pack(self) -> bytes:
         return self.p1.pack() + self.p2.pack()
+
+    @classmethod
+    def from_buf(cls, buf: memoryview | bytes) -> Self:
+        return cls(Point.from_buf(buf[0:16]), Point.from_buf(buf[16:32]))
 
 
 def get_bbox(polys: PolysType = POLYS) -> Bbox:
@@ -79,8 +88,20 @@ class Header:
             + struct.pack("<i", self.num_polys)
         )
 
+    @classmethod
+    def from_file(cls, f: BinaryIO) -> Self:
+        buf = memoryview(f.read(cls.size))
+        magic = struct.unpack_from("<i", buf[0:4])
+        bbox = Bbox.from_buf(buf[4:36])
+        num_polys = struct.unpack_from("<i", buf[36:40])
+        return Bbox(magic, bbox, num_polys)
+
 
 if __name__ == "__main__":
     hdr = Header(0x1234, get_bbox(POLYS), len(POLYS))
     with open("polys.dat", "wb") as f:
         f.write(hdr.pack())
+    del hdr
+    with open("polys.dat", "rb") as f:
+        hdr = Header.from_file(f)
+        print(hdr)
