@@ -183,6 +183,12 @@ class Header(BufLike, metaclass=FieldMeta):
         self.bbox = bbox
         self.num_polys = num_polys
 
+    def __eq__(self, other) -> bool:
+        if isinstance(other, type(self)):
+            return self.__dict__ == other.__dict__
+        else:
+            return NotImplemented
+
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.magic)}, {repr(self.bbox)}, {repr(self.num_polys)})"
 
@@ -216,7 +222,7 @@ def test_point():
     with open("point.dat", "rb") as f:
         p2 = Point.from_file(f)
     os.remove("point.dat")
-    assert str(p1) == str(p2)
+    assert p1 == p2
 
 
 def test_bbox():
@@ -224,10 +230,10 @@ def test_bbox():
     p2 = Point(25.6, 31.2)
     b = Bbox(p1, p2)
     b2 = Bbox.from_file(io.BytesIO(b._buf))
-    assert str(b) == str(b2)
+    assert b == b2
 
 
 def test_header():
     hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
     hdr2 = Header.from_file(io.BytesIO(hdr1._buf))
-    assert str(hdr1) == str(hdr2)
+    assert hdr1 == hdr2
