@@ -69,6 +69,12 @@ class FieldTyp(Field):
 
 class FieldMeta(type):
     def __new__(mcls, clsname, bases, clsdict):
+        def __eq__(self, other) -> bool:
+            if isinstance(other, type(self)):
+                return self.__dict__ == other.__dict__
+            else:
+                return NotImplemented
+
         off: int = 0
         for key, val in clsdict.items():
             if key[:2] == "__" and key[-2:] == "__":
@@ -85,6 +91,7 @@ class FieldMeta(type):
                 pass
 
         clsdict["_size"] = off
+        clsdict["__eq__"] = __eq__
         return super().__new__(mcls, clsname, bases, clsdict)
 
     @property
@@ -110,12 +117,6 @@ class Point(BufLike, metaclass=FieldMeta):
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.x)}, {repr(self.y)})"
 
-    def __eq__(self, other):
-        if isinstance(other, type(self)):
-            return self.__dict__ == other.__dict__
-        else:
-            return NotImplemented
-
     def pack(self) -> bytes:
         return struct.pack("<dd", self.x, self.y)
 
@@ -137,12 +138,6 @@ class Bbox(BufLike, metaclass=FieldMeta):
         super().__init__(bytearray(type(self).size))
         self.p1 = p1
         self.p2 = p2
-
-    def __eq__(self, other):
-        if isinstance(other, type(self)):
-            return self.__dict__ == other.__dict__
-        else:
-            return NotImplemented
 
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.p1)}, {repr(self.p2)})"
@@ -182,12 +177,6 @@ class Header(BufLike, metaclass=FieldMeta):
         self.magic = magic
         self.bbox = bbox
         self.num_polys = num_polys
-
-    def __eq__(self, other) -> bool:
-        if isinstance(other, type(self)):
-            return self.__dict__ == other.__dict__
-        else:
-            return NotImplemented
 
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.magic)}, {repr(self.bbox)}, {repr(self.num_polys)})"
