@@ -67,7 +67,7 @@ class FieldTyp(Field):
         instance._buf[self.uu(instance)] = val._buf
 
 
-class SizeMeta(type):
+class FieldMeta(type):
     @property
     def size(cls):
         return cls._size
@@ -78,7 +78,7 @@ class BufLike:
         self._buf = bytedata
 
 
-class Point(BufLike, metaclass=SizeMeta):
+class Point(BufLike, metaclass=FieldMeta):
     _size = struct.calcsize("<dd")
     x = FieldFmt(0, "<d")
     y = FieldFmt(8, "<d")
@@ -105,7 +105,7 @@ class Point(BufLike, metaclass=SizeMeta):
         return cls(*struct.unpack_from("<dd", buf[0:16]))
 
 
-class Bbox(BufLike, metaclass=SizeMeta):
+class Bbox(BufLike, metaclass=FieldMeta):
     _size = 2 * Point.size
 
     p1 = FieldTyp(0, Point)
@@ -147,7 +147,7 @@ def test_get_bbox():
     assert Bbox(p1, p2) == get_bbox(POLYS)
 
 
-class Header(BufLike, metaclass=SizeMeta):
+class Header(BufLike, metaclass=FieldMeta):
     _size = 2 * struct.calcsize("<i") + Bbox.size
     magic = FieldFmt(0, "<i")
     bbox = FieldTyp(4, Bbox)
