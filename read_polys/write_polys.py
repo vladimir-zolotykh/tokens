@@ -225,3 +225,9 @@ def test_bbox():
     b = Bbox(p1, p2)
     b2 = Bbox.from_file(io.BytesIO(b._buf))
     assert str(b) == str(b2)
+
+
+def test_header():
+    hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
+    hdr2 = Header.from_file(io.BytesIO(hdr1._buf))
+    assert str(hdr1) == str(hdr2)
