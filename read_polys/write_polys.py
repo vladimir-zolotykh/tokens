@@ -4,7 +4,7 @@
 from typing import BinaryIO, Self
 from itertools import chain
 import os
-
+import io
 import struct
 
 PointType = tuple[float, float]
@@ -217,3 +217,11 @@ def test_point():
         p2 = Point.from_file(f)
     os.remove("point.dat")
     assert str(p1) == str(p2)
+
+
+def test_bbox():
+    p1 = Point(12.3, 24.2)
+    p2 = Point(25.6, 31.2)
+    b = Bbox(p1, p2)
+    b2 = Bbox.from_file(io.BytesIO(b._buf))
+    assert str(b) == str(b2)
