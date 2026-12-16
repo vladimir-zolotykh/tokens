@@ -25,7 +25,7 @@ class Field:
         self._name = name
 
     def __get__(self, instance, owner=None):
-        if instance in None:
+        if instance is None:
             return self
         return self.fetch(instance)
 
@@ -42,10 +42,11 @@ class FieldFmt(Field):
         return slice(self.offset, self.offset + struct.calcsize(self.fmt))
 
     def fetch(self, instance):
-        return struct.unpack_from(self.fmt, instance._buf[self.uu])
+        t = struct.unpack_from(self.fmt, instance._buf[self.uu(instance)])
+        return t[0] if len(t) == 1 else t
 
     def drop(self, instance, val):
-        instance._buf[self.uu] = struct.pack(self.fmt, val)
+        instance._buf[self.uu(instance)] = struct.pack(self.fmt, val)
 
 
 class FieldTyp(Field):
@@ -54,10 +55,13 @@ class FieldTyp(Field):
         self.typ = typ
 
     def uu(self, instance):
-        return slice(self.offset, self._size)
+        return slice(self.offset, self.offset + instance._size)
 
     def fetch(self, instance):
-        return self.typ(instance[self.uu(instance)])
+        # return self.typ(instance._buf[self.uu(instance)])
+        obj = self.typ.__new__(self.typ)
+        obj._buf = instance._buf[self.uu(instance)]
+        return obj
 
     def drop(self, instance, val):
         instance._buf[self.uu(instance)] = val._buf
@@ -69,12 +73,18 @@ class SizeMeta(type):
         return cls._size
 
 
-class Point(metaclass=SizeMeta):
+class BufLike:
+    def __init__(self, bytedata: bytes | memoryview):
+        self._buf = bytedata
+
+
+class Point(BufLike, metaclass=SizeMeta):
     _size = struct.calcsize("<dd")
-    x = FieldFmt("<d")
-    y = FieldFmt("<d")
+    x = FieldFmt(0, "<d")
+    y = FieldFmt(8, "<d")
 
     def __init__(self, x: float, y: float):
+        super().__init__(bytearray(type(self).size))
         self.x = x
         self.y = y
 
@@ -95,13 +105,14 @@ class Point(metaclass=SizeMeta):
         return cls(*struct.unpack_from("<dd", buf[0:16]))
 
 
-class Bbox(metaclass=SizeMeta):
+class Bbox(BufLike, metaclass=SizeMeta):
     _size = 2 * Point.size
 
-    p1 = FieldTyp(Point)
-    p2 = FieldTyp(Point)
+    p1 = FieldTyp(0, Point)
+    p2 = FieldTyp(16, Point)
 
     def __init__(self, p1: Point, p2: Point):
+        super().__init__(bytearray(type(self).size))
         self.p1 = p1
         self.p2 = p2
 
@@ -136,13 +147,14 @@ def test_get_bbox():
     assert Bbox(p1, p2) == get_bbox(POLYS)
 
 
-class Header(metaclass=SizeMeta):
+class Header(BufLike, metaclass=SizeMeta):
     _size = 2 * struct.calcsize("<i") + Bbox.size
-    magic = FieldFmt("<i")
-    bbox = FieldTyp(Bbox)
-    num_polys = FieldFmt("<i")
+    magic = FieldFmt(0, "<i")
+    bbox = FieldTyp(4, Bbox)
+    num_polys = FieldFmt(4 + Bbox.size, "<i")
 
     def __init__(self, magic: int, bbox: Bbox, num_polys: int):
+        super().__init__(bytearray(type(self).size))
         self.magic = magic
         self.bbox = bbox
         self.num_polys = num_polys
