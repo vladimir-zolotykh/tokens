@@ -3,7 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from typing import BinaryIO, Self
 from itertools import chain
-
+import os
 
 import struct
 
@@ -207,3 +207,13 @@ if __name__ == "__main__":
     with open("polys.dat", "rb") as f:
         hdr2 = Header.from_file(f)
     assert str(hdr1) == str(hdr2)
+
+
+def test_point():
+    p1 = Point(12.3, 24.2)
+    with open("point.dat", "wb") as f:
+        f.write(p1._buf)
+    with open("point.dat", "rb") as f:
+        p2 = Point.from_file(f)
+    os.remove("point.dat")
+    assert str(p1) == str(p2)
