@@ -73,14 +73,15 @@ class FieldMeta(type):
         for key, val in clsdict.items():
             if key[:2] == "__" and key[-2:] == "__":
                 continue
-            if isinstance(val, FieldFmt):
-                val.offset = off
-                off += struct.calcsize(val.fmt)
-            elif isinstance(val, FieldTyp):
-                val.offset = off
-                off += val.typ.size
+            if isinstance(val, str):
+                fld = FieldFmt(off, val)
+                clsdict[key] = fld
+                off += struct.calcsize(val)
+            elif isinstance(val, FieldMeta):
+                fld = FieldTyp(off, val)
+                clsdict[key] = fld
+                off += val.size
             else:
-                # raise TypeError("Must be FieldFmt or FieldTyp")
                 pass
 
         clsdict["_size"] = off
@@ -98,8 +99,8 @@ class BufLike:
 
 class Point(BufLike, metaclass=FieldMeta):
     _size = struct.calcsize("<dd")
-    x = FieldFmt(0, "<d")
-    y = FieldFmt(8, "<d")
+    x = "<d"
+    y = "<d"
 
     def __init__(self, x: float, y: float):
         super().__init__(bytearray(type(self).size))
@@ -127,8 +128,8 @@ class Bbox(BufLike, metaclass=FieldMeta):
     # _size = 2 * Point._size
     _size = 2 * Point.size
 
-    p1 = FieldTyp(0, Point)
-    p2 = FieldTyp(16, Point)
+    p1 = Point
+    p2 = Point
 
     def __init__(self, p1: Point, p2: Point):
         super().__init__(bytearray(type(self).size))
@@ -168,9 +169,9 @@ def test_get_bbox():
 
 class Header(BufLike, metaclass=FieldMeta):
     _size = 2 * struct.calcsize("<i") + Bbox.size
-    magic = FieldFmt(0, "<i")
-    bbox = FieldTyp(4, Bbox)
-    num_polys = FieldFmt(4 + Bbox.size, "<i")
+    magic = "<i"
+    bbox = Bbox
+    num_polys = "<i"
 
     def __init__(self, magic: int, bbox: Bbox, num_polys: int):
         super().__init__(bytearray(type(self).size))
