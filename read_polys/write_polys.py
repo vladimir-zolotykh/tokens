@@ -68,6 +68,24 @@ class FieldTyp(Field):
 
 
 class FieldMeta(type):
+    def __new__(mcls, clsname, bases, clsdict):
+        off: int = 0
+        for key, val in clsdict.items():
+            if key[:2] == "__" and key[-2:] == "__":
+                continue
+            if isinstance(val, FieldFmt):
+                val.offset = off
+                off += struct.calcsize(val.fmt)
+            elif isinstance(val, FieldTyp):
+                val.offset = off
+                off += val.typ.size
+            else:
+                # raise TypeError("Must be FieldFmt or FieldTyp")
+                pass
+
+        clsdict["_size"] = off
+        return super().__new__(mcls, clsname, bases, clsdict)
+
     @property
     def size(cls):
         return cls._size
@@ -106,6 +124,7 @@ class Point(BufLike, metaclass=FieldMeta):
 
 
 class Bbox(BufLike, metaclass=FieldMeta):
+    # _size = 2 * Point._size
     _size = 2 * Point.size
 
     p1 = FieldTyp(0, Point)
