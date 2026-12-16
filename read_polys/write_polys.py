@@ -120,8 +120,10 @@ class Point(BufLike, metaclass=FieldMeta):
         return struct.pack("<dd", self.x, self.y)
 
     @classmethod
-    def from_buf(cls, buf: memoryview | bytes) -> Self:
-        return cls(*struct.unpack_from("<dd", buf[0:16]))
+    def from_file(cls, f: BinaryIO) -> Self:
+        obj = cls.__new__(cls)
+        obj._buf = f.read(cls.size)
+        return obj
 
 
 class Bbox(BufLike, metaclass=FieldMeta):
@@ -149,8 +151,10 @@ class Bbox(BufLike, metaclass=FieldMeta):
         return self.p1.pack() + self.p2.pack()
 
     @classmethod
-    def from_buf(cls, buf: memoryview | bytes) -> Self:
-        return cls(Point.from_buf(buf[0:16]), Point.from_buf(buf[16:32]))
+    def from_file(cls, f: BinaryIO) -> Self:
+        obj = cls.__new__(cls)
+        obj._buf = f.read(cls.size)
+        return obj
 
 
 def get_bbox(polys: PolysType = POLYS) -> Bbox:
@@ -191,11 +195,9 @@ class Header(BufLike, metaclass=FieldMeta):
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
-        buf = memoryview(f.read(cls.size))
-        magic = struct.unpack_from("<i", buf[0:4])[0]
-        bbox = Bbox.from_buf(buf[4:36])
-        num_polys = struct.unpack_from("<i", buf[36:40])[0]
-        return Header(magic, bbox, num_polys)
+        obj = cls.__new__(cls)
+        obj._buf = f.read(cls.size)
+        return obj
 
 
 if __name__ == "__main__":
