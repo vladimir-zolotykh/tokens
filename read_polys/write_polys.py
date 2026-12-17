@@ -105,7 +105,6 @@ class BufLike:
 
 
 class Point(BufLike, metaclass=FieldMeta):
-    _size = struct.calcsize("<dd")
     x = "<d"
     y = "<d"
 
@@ -125,9 +124,6 @@ class Point(BufLike, metaclass=FieldMeta):
 
 
 class Bbox(BufLike, metaclass=FieldMeta):
-    # _size = 2 * Point._size
-    _size = 2 * Point.size
-
     p1 = Point
     p2 = Point
 
@@ -161,7 +157,6 @@ def test_get_bbox():
 
 
 class Header(BufLike, metaclass=FieldMeta):
-    _size = 2 * struct.calcsize("<i") + Bbox.size
     magic = "<i"
     bbox = Bbox
     num_polys = "<i"
