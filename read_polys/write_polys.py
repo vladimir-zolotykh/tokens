@@ -117,9 +117,6 @@ class Point(BufLike, metaclass=FieldMeta):
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.x)}, {repr(self.y)})"
 
-    def pack(self) -> bytes:
-        return struct.pack("<dd", self.x, self.y)
-
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
         obj = cls.__new__(cls)
@@ -141,9 +138,6 @@ class Bbox(BufLike, metaclass=FieldMeta):
 
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.p1)}, {repr(self.p2)})"
-
-    def pack(self) -> bytes:
-        return self.p1.pack() + self.p2.pack()
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
@@ -181,13 +175,6 @@ class Header(BufLike, metaclass=FieldMeta):
     def __repr__(self):
         return f"{type(self).__name__}({repr(self.magic)}, {repr(self.bbox)}, {repr(self.num_polys)})"
 
-    def pack(self) -> bytes:
-        return (
-            struct.pack("<i", self.magic)
-            + self.bbox.pack()
-            + struct.pack("<i", self.num_polys)
-        )
-
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
         obj = cls.__new__(cls)
@@ -198,7 +185,7 @@ class Header(BufLike, metaclass=FieldMeta):
 if __name__ == "__main__":
     hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
     with open("polys.dat", "wb") as f:
-        f.write(hdr1.pack())
+        f.write(hdr1._buf)
     with open("polys.dat", "rb") as f:
         hdr2 = Header.from_file(f)
     assert str(hdr1) == str(hdr2)
