@@ -75,23 +75,32 @@ class FieldMeta(type):
             else:
                 return NotImplemented
 
+        def __repr__(self):
+            args = ", ".join(f"{repr(getattr(self, f))}" for f in self._fields)
+            return f"{type(self).__name__}({args})"
+
         off: int = 0
+        fields: list[str] = []
         for key, val in clsdict.items():
             if key[:2] == "__" and key[-2:] == "__":
                 continue
             if isinstance(val, str):
                 fld = FieldFmt(off, val)
                 clsdict[key] = fld
+                fields.append(key)
                 off += struct.calcsize(val)
             elif isinstance(val, FieldMeta):
                 fld = FieldTyp(off, val)
                 clsdict[key] = fld
+                fields.append(key)
                 off += val.size
             else:
                 pass
 
         clsdict["_size"] = off
+        clsdict["_fields"] = fields
         clsdict["__eq__"] = __eq__
+        clsdict["__repr__"] = __repr__
         return super().__new__(mcls, clsname, bases, clsdict)
 
     @property
@@ -105,7 +114,6 @@ class BufLike:
 
 
 class Point(BufLike, metaclass=FieldMeta):
-    _fields = ["x", "y"]
     x = "<d"
     y = "<d"
 
@@ -113,10 +121,6 @@ class Point(BufLike, metaclass=FieldMeta):
         super().__init__(bytearray(type(self).size))
         self.x = x
         self.y = y
-
-    def __repr__(self):
-        args = ", ".join(f"{repr(getattr(self, f))}" for f in self._fields)
-        return f"{type(self).__name__}({args})"
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
@@ -126,7 +130,6 @@ class Point(BufLike, metaclass=FieldMeta):
 
 
 class Bbox(BufLike, metaclass=FieldMeta):
-    _fields = ["p1", "p2"]
     p1 = Point
     p2 = Point
 
@@ -134,10 +137,6 @@ class Bbox(BufLike, metaclass=FieldMeta):
         super().__init__(bytearray(type(self).size))
         self.p1 = p1
         self.p2 = p2
-
-    def __repr__(self):
-        args = ", ".join(f"{repr(getattr(self, f))}" for f in self._fields)
-        return f"{type(self).__name__}({args})"
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
@@ -161,7 +160,6 @@ def test_get_bbox():
 
 
 class Header(BufLike, metaclass=FieldMeta):
-    _fields = ["magic", "bbox", "num_polys"]
     magic = "<i"
     bbox = Bbox
     num_polys = "<i"
@@ -171,10 +169,6 @@ class Header(BufLike, metaclass=FieldMeta):
         self.magic = magic
         self.bbox = bbox
         self.num_polys = num_polys
-
-    def __repr__(self):
-        args = ", ".join(f"{repr(getattr(self, f))}" for f in self._fields)
-        return f"{type(self).__name__}({args})"
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
