@@ -208,3 +208,13 @@ def test_header():
     hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
     hdr2 = Header.from_file(io.BytesIO(hdr1._buf))
     assert hdr1 == hdr2
+
+
+def test_point_repr():
+    p1 = Point(*(a1 := (23.3, 48.1)))
+    assert repr(p1) == f"Point{a1}"
+    p2 = Point(*(a2 := (51.2, 93.3)))
+    bbox = Bbox(p1, p2)
+    assert repr(bbox) == f"Bbox(Point{a1}, Point{a2})"
+    hdr = Header(*(a := (int(0x1234), get_bbox(POLYS), len(POLYS))))
+    assert repr(hdr) == f"Header{a}"
