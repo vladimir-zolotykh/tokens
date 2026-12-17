@@ -35,15 +35,16 @@ class FieldFmt(Field):
         super().__init__(offset)
         self.fmt = fmt
 
-    def uu(self, instance):
+    @property
+    def _slice(self):
         return slice(self.offset, self.offset + struct.calcsize(self.fmt))
 
     def fetch(self, instance):
-        t = struct.unpack_from(self.fmt, instance._buf[self.uu(instance)])
+        t = struct.unpack_from(self.fmt, instance._buf[self._slice])
         return t[0] if len(t) == 1 else t
 
     def drop(self, instance, val):
-        instance._buf[self.uu(instance)] = struct.pack(self.fmt, val)
+        instance._buf[self._slice] = struct.pack(self.fmt, val)
 
 
 class FieldTyp(Field):
@@ -51,16 +52,15 @@ class FieldTyp(Field):
         super().__init__(offset)
         self.typ = typ
 
-    def uu(self, instance):
-        return slice(self.offset, self.offset + instance._size)
-
     def fetch(self, instance):
         obj = self.typ.__new__(self.typ)
-        obj._buf = instance._buf[self.uu(instance)]
+        _slice = slice(self.offset, self.offset + instance._size)
+        obj._buf = instance._buf[_slice]
         return obj
 
     def drop(self, instance, val):
-        instance._buf[self.uu(instance)] = val._buf
+        _slice = slice(self.offset, self.offset + instance._size)
+        instance._buf[_slice] = val._buf
 
 
 class FieldMeta(type):
