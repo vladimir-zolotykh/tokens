@@ -69,6 +69,11 @@ class FieldTyp(Field):
 
 class FieldMeta(type):
     def __new__(mcls, clsname, bases, clsdict):
+        def __init__(self, *args):
+            super(type(self), self).__init__(bytearray(type(self).size))
+            for name, val in zip(self._fields, args):
+                setattr(self, name, val)
+
         def __eq__(self, other) -> bool:
             if isinstance(other, type(self)):
                 return self.__dict__ == other.__dict__
@@ -99,6 +104,7 @@ class FieldMeta(type):
 
         clsdict["_size"] = off
         clsdict["_fields"] = fields
+        clsdict["__init__"] = __init__
         clsdict["__eq__"] = __eq__
         clsdict["__repr__"] = __repr__
         return super().__new__(mcls, clsname, bases, clsdict)
@@ -117,11 +123,6 @@ class Point(BufLike, metaclass=FieldMeta):
     x = "<d"
     y = "<d"
 
-    def __init__(self, x: float, y: float):
-        super().__init__(bytearray(type(self).size))
-        self.x = x
-        self.y = y
-
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
         obj = cls.__new__(cls)
@@ -132,11 +133,6 @@ class Point(BufLike, metaclass=FieldMeta):
 class Bbox(BufLike, metaclass=FieldMeta):
     p1 = Point
     p2 = Point
-
-    def __init__(self, p1: Point, p2: Point):
-        super().__init__(bytearray(type(self).size))
-        self.p1 = p1
-        self.p2 = p2
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
@@ -163,12 +159,6 @@ class Header(BufLike, metaclass=FieldMeta):
     magic = "<i"
     bbox = Bbox
     num_polys = "<i"
-
-    def __init__(self, magic: int, bbox: Bbox, num_polys: int):
-        super().__init__(bytearray(type(self).size))
-        self.magic = magic
-        self.bbox = bbox
-        self.num_polys = num_polys
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
