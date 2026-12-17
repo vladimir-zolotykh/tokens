@@ -29,6 +29,7 @@ class Field:
     def __set__(self, instance, val):
         self.drop(instance, val)
 
+    @property
     def _slice(self):
         return slice(self.offset, self.offset + self.size)
 
@@ -43,11 +44,11 @@ class FieldFmt(Field):
         return struct.calcsize(self.fmt)
 
     def fetch(self, instance):
-        t = struct.unpack_from(self.fmt, instance._buf[self._slice()])
+        t = struct.unpack_from(self.fmt, instance._buf[self._slice])
         return t[0] if len(t) == 1 else t
 
     def drop(self, instance, val):
-        instance._buf[self._slice()] = struct.pack(self.fmt, val)
+        instance._buf[self._slice] = struct.pack(self.fmt, val)
 
 
 class FieldTyp(Field):
@@ -61,11 +62,11 @@ class FieldTyp(Field):
 
     def fetch(self, instance):
         obj = self.typ.__new__(self.typ)
-        obj._buf = instance._buf[self._slice()]
+        obj._buf = instance._buf[self._slice]
         return obj
 
     def drop(self, instance, val):
-        instance._buf[self._slice()] = val._buf
+        instance._buf[self._slice] = val._buf
 
 
 class FieldMeta(type):
