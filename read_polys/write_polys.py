@@ -21,9 +21,6 @@ class Field:
     def __init__(self, offset: int):
         self.offset = offset
 
-    def __set_name__(self, owner, name):
-        self._name = name
-
     def __get__(self, instance, owner=None):
         if instance is None:
             return self
@@ -58,7 +55,6 @@ class FieldTyp(Field):
         return slice(self.offset, self.offset + instance._size)
 
     def fetch(self, instance):
-        # return self.typ(instance._buf[self.uu(instance)])
         obj = self.typ.__new__(self.typ)
         obj._buf = instance._buf[self.uu(instance)]
         return obj
