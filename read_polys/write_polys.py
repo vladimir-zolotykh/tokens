@@ -52,15 +52,17 @@ class FieldTyp(Field):
         super().__init__(offset)
         self.typ = typ
 
+    @property
+    def _slice(self):
+        return slice(self.offset, self.offset + self.typ.size)
+
     def fetch(self, instance):
         obj = self.typ.__new__(self.typ)
-        _slice = slice(self.offset, self.offset + instance._size)
-        obj._buf = instance._buf[_slice]
+        obj._buf = instance._buf[self._slice]
         return obj
 
     def drop(self, instance, val):
-        _slice = slice(self.offset, self.offset + instance._size)
-        instance._buf[_slice] = val._buf
+        instance._buf[self._slice] = val._buf
 
 
 class FieldMeta(type):
