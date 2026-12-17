@@ -95,16 +95,16 @@ class FieldMeta(type):
         for key, val in clsdict.items():
             if key[:2] == "__" and key[-2:] == "__":
                 continue
-            if isinstance(val, str):
-                fld = FieldFmt(off, val)
+            if isinstance(val, (str, FieldMeta)):
+                if isinstance(val, str):
+                    fld = FieldFmt(off, val)
+                    off += struct.calcsize(val)
+                elif isinstance(val, FieldMeta):
+                    fld = FieldTyp(off, val)
+                    off += val.size
                 clsdict[key] = fld
                 fields.append(key)
-                off += struct.calcsize(val)
-            elif isinstance(val, FieldMeta):
-                fld = FieldTyp(off, val)
-                clsdict[key] = fld
-                fields.append(key)
-                off += val.size
+
             else:
                 pass
 
