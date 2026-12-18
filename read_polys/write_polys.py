@@ -165,12 +165,12 @@ def write_polys(f: BinaryIO) -> None:
 def read_polys(f: BinaryIO) -> PolysType:
     hdr = Header.from_file(f)
     polys: PolysType = []
-    for _ in range(hdr.num_polys):
-        poly_len = struct.unpack(f.read(struct.calcsize("<i")))
+    for poly_index in range(hdr.num_polys):
+        poly_len = struct.unpack("<i", f.read(struct.calcsize("<i")))[0]
         poly_len -= 4
         poly: PolyType = []
-        for _ in range(poly_len // struct.calcsize("<dd")):
-            pt: PointType = struct.unpack("<dd")
+        for pt_index in range(poly_len):
+            pt: PointType = struct.unpack("<dd", f.read(struct.calcsize("<dd")))
             poly.append(pt)
         polys.append(poly)
     return polys
@@ -185,9 +185,4 @@ def test_write_read_polys():
 
 
 if __name__ == "__main__":
-    hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
-    with open("polys.dat", "wb") as f:
-        f.write(hdr1._buf)
-    with open("polys.dat", "rb") as f:
-        hdr2 = Header.from_file(f)
-    assert str(hdr1) == str(hdr2)
+    test_write_read_polys()
