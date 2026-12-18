@@ -60,8 +60,9 @@ class Polygon:
                 _slice = slice(off, off + size)
                 yield struct.unpack(fmt, self.buf[_slice])
         elif issubclass(fmt, Point):
-            for off in range(0, len(self.buf), Point.size):
-                _slice = slice(off, off + Point.size)
+            size = Point.size
+            for off in range(0, len(self.buf), size):
+                _slice = slice(off, off + size)
                 obj = Point.__new__(Point)
                 obj._buf = self.buf[_slice]
                 yield obj
@@ -78,6 +79,6 @@ if __name__ == "__main__":
         hdr = Header.from_file(f)
         for _ in range(hdr.num_polys):
             poly = Polygon.from_file(f)
-            # for t in poly.iter_as(Point):
-            for t in poly.iter_as("<dd"):
+            # for t in poly.iter_as("<dd"):
+            for t in poly.iter_as(Point):
                 print(t)
