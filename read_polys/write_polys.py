@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
-from typing import BinaryIO
+from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
 from read_polys.fieldmeta import Header, Bbox, Point
@@ -46,3 +46,28 @@ def read_polys(f: BinaryIO) -> PolysType:
             poly.append(pt)
         polys.append(poly)
     return polys
+
+
+class Polygon:
+    def __init__(self, bytesdata: bytes | memoryview):
+        self.buf = memoryview(bytesdata)
+
+    def iter_as(self, fmt) -> Iterator[tuple[float, float]]:
+        for off in range(0, len(self.buf), struct.calcsize("<dd")):
+            _slice = slice(off, off + struct.calcsize("<dd"))
+            yield struct.unpack("<dd", self.buf[_slice])
+
+    @classmethod
+    def from_file(cls, f: BinaryIO) -> Self:
+        num_points = struct.unpack("<i".f.read(struct.unpack("<i")))[0] - 4
+        poly_bytes = num_points * struct.calcsize("<dd")
+        return Polygon(f.read(poly_bytes))
+
+
+if __name__ == "__main__":
+    with open("polys.dat", "rb") as f:
+        hdr = Header.from_file(f)
+        for _ in hdr.num_polys:
+            poly = Polygon.from_file(f)
+            for t in poly.iter_as("<dd"):
+                print(t)
