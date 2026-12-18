@@ -54,9 +54,11 @@ class Polygon:
 
     def iter_as(self, fmt) -> Iterator[tuple[float, float]]:
         if isinstance(fmt, str):
-            for off in range(0, len(self.buf), struct.calcsize("<dd")):
-                _slice = slice(off, off + struct.calcsize("<dd"))
-                yield struct.unpack("<dd", self.buf[_slice])
+            assert fmt == "<dd"
+            size = struct.calcsize(fmt)
+            for off in range(0, len(self.buf), size):
+                _slice = slice(off, off + size)
+                yield struct.unpack(fmt, self.buf[_slice])
         elif issubclass(fmt, Point):
             for off in range(0, len(self.buf), Point.size):
                 _slice = slice(off, off + Point.size)
@@ -76,6 +78,6 @@ if __name__ == "__main__":
         hdr = Header.from_file(f)
         for _ in range(hdr.num_polys):
             poly = Polygon.from_file(f)
-            # for t in poly.iter_as("<dd"):
-            for t in poly.iter_as(Point):
+            # for t in poly.iter_as(Point):
+            for t in poly.iter_as("<dd"):
                 print(t)
