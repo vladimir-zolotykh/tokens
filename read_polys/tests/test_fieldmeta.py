@@ -1,7 +1,7 @@
 import io
 import os
-import pytest
-from read_polys.write_polys import POLYS, Header, get_bbox, Point, Bbox
+from read_polys.fieldmeta import Header, Bbox, Point
+from read_polys.write_polys import POLYS, get_bbox
 
 
 def test_get_bbox():
