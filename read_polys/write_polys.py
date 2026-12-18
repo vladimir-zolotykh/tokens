@@ -152,6 +152,38 @@ class Header(BufLike, metaclass=FieldMeta):
     num_polys = "<i"
 
 
+def write_polys(f: BinaryIO) -> None:
+    hdr = Header(0x1234, get_bbox(POLYS), len(POLYS))
+    f.write(hdr._buf)
+    for poly in POLYS:
+        size = struct.calcsize("<i") + len(poly)
+        f.write(struct.pack("<i", size))
+        for pt in poly:
+            f.write(struct.pack("<dd", *pt))
+
+
+def read_polys(f: BinaryIO) -> PolysType:
+    hdr = Header.from_file(f)
+    polys: PolysType = []
+    for _ in range(hdr.num_polys):
+        poly_len = struct.unpack(f.read(struct.calcsize("<i")))
+        poly_len -= 4
+        poly: PolyType = []
+        for _ in range(poly_len // struct.calcsize("<dd")):
+            pt: PointType = struct.unpack("<dd")
+            poly.append(pt)
+        polys.append(poly)
+    return polys
+
+
+def test_write_read_polys():
+    with open("polys.dat", "wb") as f:
+        write_polys(f)
+    with open("polys.dat", "rb") as f:
+        polys = read_polys(f)
+    assert POLYS == polys
+
+
 if __name__ == "__main__":
     hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
     with open("polys.dat", "wb") as f:
