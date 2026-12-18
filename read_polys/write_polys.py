@@ -53,9 +53,16 @@ class Polygon:
         self.buf = memoryview(bytesdata)
 
     def iter_as(self, fmt) -> Iterator[tuple[float, float]]:
-        for off in range(0, len(self.buf), struct.calcsize("<dd")):
-            _slice = slice(off, off + struct.calcsize("<dd"))
-            yield struct.unpack("<dd", self.buf[_slice])
+        if isinstance(fmt, str):
+            for off in range(0, len(self.buf), struct.calcsize("<dd")):
+                _slice = slice(off, off + struct.calcsize("<dd"))
+                yield struct.unpack("<dd", self.buf[_slice])
+        elif issubclass(fmt, Point):
+            for off in range(0, len(self.buf), Point.size):
+                _slice = slice(off, off + Point.size)
+                obj = Point.__new__(Point)
+                obj._buf = self.buf[_slice]
+                yield obj
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
@@ -69,5 +76,6 @@ if __name__ == "__main__":
         hdr = Header.from_file(f)
         for _ in range(hdr.num_polys):
             poly = Polygon.from_file(f)
-            for t in poly.iter_as("<dd"):
+            # for t in poly.iter_as("<dd"):
+            for t in poly.iter_as(Point):
                 print(t)
