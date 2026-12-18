@@ -4,6 +4,7 @@
 from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
+from textwrap import dedent
 from fieldmeta import Header, Bbox, Point
 
 PointType = tuple[float, float]
@@ -72,6 +73,52 @@ class Polygon:
         num_points = struct.unpack("<i", f.read(struct.calcsize("<i")))[0] - 4
         poly_bytes = num_points * struct.calcsize("<dd")
         return Polygon(f.read(poly_bytes))
+
+
+def test_polygon_fmt(capsys):
+    with open("polys.dat", "rb") as f:
+        hdr = Header.from_file(f)
+        for _ in range(hdr.num_polys):
+            poly = Polygon.from_file(f)
+            for t in poly.iter_as("<dd"):
+                print(t)
+    assert capsys.readouterr().out == dedent(
+        """\
+(1.0, 2.5)
+(3.5, 4.0)
+(2.5, 1.5)
+(7.0, 1.2)
+(5.1, 3.0)
+(0.5, 7.5)
+(0.8, 9.0)
+(3.4, 6.3)
+(1.2, 0.5)
+(4.6, 9.2)
+"""
+    )
+
+
+def test_polygon_point(capsys):
+    with open("polys.dat", "rb") as f:
+        hdr = Header.from_file(f)
+        for _ in range(hdr.num_polys):
+            poly = Polygon.from_file(f)
+            for t in poly.iter_as(Point):
+                print(t)
+    assert capsys.readouterr().out == dedent(
+        """\
+Point(1.0, 2.5)
+Point(3.5, 4.0)
+Point(2.5, 1.5)
+Point(7.0, 1.2)
+Point(5.1, 3.0)
+Point(0.5, 7.5)
+Point(0.8, 9.0)
+Point(3.4, 6.3)
+Point(1.2, 0.5)
+Point(4.6, 9.2)
+"""
+    )
 
 
 if __name__ == "__main__":
