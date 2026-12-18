@@ -4,7 +4,7 @@
 from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
-from read_polys.fieldmeta import Header, Bbox, Point
+from fieldmeta import Header, Bbox, Point
 
 PointType = tuple[float, float]
 PolyType = list[PointType]
@@ -59,7 +59,7 @@ class Polygon:
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
-        num_points = struct.unpack("<i".f.read(struct.unpack("<i")))[0] - 4
+        num_points = struct.unpack("<i", f.read(struct.calcsize("<i")))[0] - 4
         poly_bytes = num_points * struct.calcsize("<dd")
         return Polygon(f.read(poly_bytes))
 
@@ -67,7 +67,7 @@ class Polygon:
 if __name__ == "__main__":
     with open("polys.dat", "rb") as f:
         hdr = Header.from_file(f)
-        for _ in hdr.num_polys:
+        for _ in range(hdr.num_polys):
             poly = Polygon.from_file(f)
             for t in poly.iter_as("<dd"):
                 print(t)
