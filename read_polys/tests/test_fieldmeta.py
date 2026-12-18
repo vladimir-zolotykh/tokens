@@ -42,3 +42,12 @@ def test_header():
     hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
     hdr2 = Header.from_file(io.BytesIO(hdr1._buf))
     assert hdr1 == hdr2
+
+
+def test_header_write_read():
+    hdr1 = Header(0x1234, get_bbox(POLYS), len(POLYS))
+    with open("polys.dat", "wb") as f:
+        f.write(hdr1._buf)
+    with open("polys.dat", "rb") as f:
+        hdr2 = Header.from_file(f)
+    assert str(hdr1) == str(hdr2)
