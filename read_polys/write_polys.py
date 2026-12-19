@@ -55,17 +55,18 @@ class Polygon:
 
     def iter_as(self, fmt) -> Iterator[tuple[float, float]]:
         if isinstance(fmt, str):
-            assert fmt == "<dd"
             size = struct.calcsize(fmt)
-            for off in range(0, len(self.buf), size):
-                _slice = slice(off, off + size)
-                yield struct.unpack(fmt, self.buf[_slice])
+            get_obj = lambda buf: struct.unpack(fmt, buf)  # noqa: E731
         elif issubclass(fmt, BufLike):
             size = fmt.size
-            for off in range(0, len(self.buf), size):
-                _slice = slice(off, off + size)
-                obj = fmt.from_buf(self.buf[_slice])
-                yield obj
+            get_obj = lambda buf: fmt.from_buf(buf)  # noqa: E731
+        else:
+            raise ValueError(f"{fmt}: must be str or BufLike")
+
+        for off in range(0, len(self.buf), size):
+            _slice = slice(off, off + size)
+            obj = get_obj(self.buf[_slice])
+            yield obj
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
