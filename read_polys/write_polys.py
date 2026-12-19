@@ -4,11 +4,11 @@
 from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
-from textwrap import dedent
 
-try:
-    from read_polys.fieldmeta import BufLike, Header, Bbox, Point
-except ModuleNotFoundError:
+
+if __package__:
+    from .fieldmeta import BufLike, Header, Bbox, Point
+else:
     from fieldmeta import BufLike, Header, Bbox, Point
 
 PointType = tuple[float, float]
