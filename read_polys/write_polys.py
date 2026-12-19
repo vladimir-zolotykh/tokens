@@ -82,7 +82,7 @@ class Polygon:
 
     @classmethod
     def from_buf(cls, bytesdata: bytes | memoryview) -> Self:
-        num_points = struct.unpack_from("<i", bytesdata[slice(0, 4)])[0] - 4
+        num_points = struct.unpack_from("<i", bytesdata[slice(0, None)])[0] - 4
         poly_bytes = num_points * struct.calcsize("<dd")
         _slice = slice(4, 4 + poly_bytes)
         return Polygon(bytesdata[_slice])
@@ -92,13 +92,13 @@ class Polygons:
     def __init__(self, bytesdata: bytes | memoryview):
         self.buf = memoryview(bytesdata)
         self.num_polys = None  # struct.unpack_from("<i", self.buf[slice(0, 4)])[0]
-        self.ptr: int = 4
+        self.ptr: int = 0
 
     def __iter__(self):
         for k in range(self.num_polys):
-            _slice = slice(self.ptr)
+            _slice = slice(self.ptr, None)
             poly = Polygon.from_buf(self.buf[_slice])
-            self.ptr += len(poly.buf)
+            self.ptr += len(poly.buf) + 4
             yield poly
 
     @classmethod
