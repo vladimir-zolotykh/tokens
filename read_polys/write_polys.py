@@ -61,7 +61,7 @@ class Polygon:
                 _slice = slice(off, off + size)
                 yield struct.unpack(fmt, self.buf[_slice])
         elif issubclass(fmt, BufLike):
-            size = Point.size
+            size = fmt.size
             for off in range(0, len(self.buf), size):
                 _slice = slice(off, off + size)
                 obj = fmt.__new__(fmt)
