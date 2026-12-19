@@ -65,8 +65,7 @@ class Polygon:
 
         for off in range(0, len(self.buf), size):
             _slice = slice(off, off + size)
-            obj = get_obj(self.buf[_slice])
-            yield obj
+            yield get_obj(self.buf[_slice])
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
