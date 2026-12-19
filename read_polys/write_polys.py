@@ -5,6 +5,7 @@ from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
 from textwrap import dedent
+import pytest
 from fieldmeta import BufLike, Header, Bbox, Point
 
 PointType = tuple[float, float]
@@ -118,6 +119,17 @@ Point(1.2, 0.5)
 Point(4.6, 9.2)
 """
     )
+
+
+@pytest.mark.parametrize(
+    "func",
+    [
+        test_polygon_fmt,
+        test_polygon_point,
+    ],
+)
+def test_polygon(capsys, func):
+    func(capsys)
 
 
 if __name__ == "__main__":
