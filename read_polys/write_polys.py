@@ -68,11 +68,41 @@ class Polygon:
             _slice = slice(off, off + size)
             yield get_obj(self.buf[_slice])
 
+    def __repr__(self) -> str:
+        args = ", ".join(repr(pt) for pt in self.iter_as(Point))
+        return f"{type(self).__name__}({args})"
+
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
         num_points = struct.unpack("<i", f.read(struct.calcsize("<i")))[0] - 4
         poly_bytes = num_points * struct.calcsize("<dd")
         return Polygon(f.read(poly_bytes))
+
+    @classmethod
+    def from_buf(cls, bytesdata: bytes | memoryview) -> Self:
+        num_points = struct.unpack_from("<i", bytesdata[slice(0, 4)])[0] - 4
+        poly_bytes = num_points * struct.calcsize("<dd")
+        _slice = slice(4, 4 + poly_bytes)
+        return Polygon(bytesdata[_slice])
+
+
+class Polygons:
+    def __init__(self, bytesdata: bytes | memoryview):
+        self.buf = memoryview(bytesdata)
+        self.num_polys = None  # struct.unpack_from("<i", self.buf[slice(0, 4)])[0]
+        self.ptr: int = 4
+
+    def __iter__(self):
+        for k in range(self.num_polys):
+            _slice = slice(self.ptr)
+            poly = Polygon.from_buf(self.buf[_slice])
+            self.ptr += len(poly.buf)
+            yield poly
+
+    @classmethod
+    def from_file(cls, f: BinaryIO) -> Self:
+        polys = Polygons(f.read())
+        return polys
 
 
 def test_polygon_fmt(capsys):
@@ -135,8 +165,16 @@ def test_polygon(capsys, func):
 if __name__ == "__main__":
     with open("polys.dat", "rb") as f:
         hdr = Header.from_file(f)
-        for _ in range(hdr.num_polys):
-            poly = Polygon.from_file(f)
-            # for t in poly.iter_as("<dd"):
-            for t in poly.iter_as(Point):
-                print(t)
+        polys = Polygons.from_file(f)
+        polys.num_polys = 3
+        poly: Polygon
+        for poly in polys:
+            print(poly)
+
+    # with open("polys.dat", "rb") as f:
+    #     hdr = Header.from_file(f)
+    #     for _ in range(hdr.num_polys):
+    #         poly = Polygon.from_file(f)
+    #         # for t in poly.iter_as("<dd"):
+    #         for t in poly.iter_as(Point):
+    #             print(t)
