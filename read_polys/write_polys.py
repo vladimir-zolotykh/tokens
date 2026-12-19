@@ -64,8 +64,7 @@ class Polygon:
             size = fmt.size
             for off in range(0, len(self.buf), size):
                 _slice = slice(off, off + size)
-                obj = fmt.__new__(fmt)
-                obj._buf = self.buf[_slice]
+                obj = fmt.from_buf(self.buf[_slice])
                 yield obj
 
     @classmethod

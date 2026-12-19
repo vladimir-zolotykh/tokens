@@ -115,6 +115,12 @@ class BufLike:
     def __init__(self, bytedata: bytes | memoryview):
         self._buf = bytedata
 
+    @classmethod
+    def from_buf(cls, buf: bytes | memoryview) -> Self:
+        obj = cls.__new__(cls)
+        obj._buf = buf
+        return obj
+
 
 class Point(BufLike, metaclass=FieldMeta):
     x = "<d"
