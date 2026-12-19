@@ -5,7 +5,7 @@ from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
 from textwrap import dedent
-from fieldmeta import Header, Bbox, Point
+from fieldmeta import BufLike, Header, Bbox, Point
 
 PointType = tuple[float, float]
 PolyType = list[PointType]
@@ -60,7 +60,7 @@ class Polygon:
             for off in range(0, len(self.buf), size):
                 _slice = slice(off, off + size)
                 yield struct.unpack(fmt, self.buf[_slice])
-        elif issubclass(fmt, Point):
+        elif issubclass(fmt, BufLike):
             size = Point.size
             for off in range(0, len(self.buf), size):
                 _slice = slice(off, off + size)
