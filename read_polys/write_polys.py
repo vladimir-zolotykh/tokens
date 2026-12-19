@@ -4,6 +4,7 @@
 from typing import BinaryIO, Self, Iterator
 import struct
 from itertools import chain
+from textwrap import dedent
 
 try:
     from read_polys.fieldmeta import BufLike, Header, Bbox, Point
@@ -110,16 +111,8 @@ class Polygons:
 if __name__ == "__main__":
     with open("polys.dat", "rb") as f:
         hdr = Header.from_file(f)
-        polys = Polygons.from_file(f)
-        polys.num_polys = 3
-        poly: Polygon
-        for poly in polys:
-            print(poly)
-
-    # with open("polys.dat", "rb") as f:
-    #     hdr = Header.from_file(f)
-    #     for _ in range(hdr.num_polys):
-    #         poly = Polygon.from_file(f)
-    #         # for t in poly.iter_as("<dd"):
-    #         for t in poly.iter_as(Point):
-    #             print(t)
+        for _ in range(hdr.num_polys):
+            poly = Polygon.from_file(f)
+            # for t in poly.iter_as("<dd"):
+            for t in poly.iter_as(Point):
+                print(t)
