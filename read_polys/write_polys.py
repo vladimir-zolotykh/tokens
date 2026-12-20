@@ -102,11 +102,10 @@ class Polygon(metaclass=PolyMeta):
 class Polygons(metaclass=PolyMeta):
     def __init__(self, bytesdata: bytes | memoryview):
         self.buf = memoryview(bytesdata)
-        self.num_polys = None
         self.ptr: int = 0
 
     def __iter__(self):
-        for k in range(self.num_polys):
+        while self.ptr < len(self.buf):
             _slice = slice(self.ptr, None)
             poly = Polygon.from_buf(self.buf[_slice])
             self.ptr += len(poly.buf) + self._I.size

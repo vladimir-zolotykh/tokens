@@ -63,9 +63,8 @@ def test_polygon(capsys, func):
 
 def test_polygons_iter(capsys):
     with open("polys.dat", "rb") as f:
-        hdr = Header.from_file(f)
+        Header.from_file(f)
         polys = Polygons.from_file(f)
-        polys.num_polys = hdr.num_polys
         poly: Polygon
         for poly in polys:
             print(poly)
