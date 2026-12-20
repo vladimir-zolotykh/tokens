@@ -53,7 +53,14 @@ def read_polys(f: BinaryIO) -> PolysType:
     return polys
 
 
-class Polygon:
+class PolyMeta(type):
+    def __new__(mcls, clsname, bases, clsdict):
+        clsdict["_I"] = struct.Struct("<i")
+        clsdict["_DD"] = struct.Struct("<dd")
+        return super().__new__(mcls, clsname, bases, clsdict)
+
+
+class Polygon(metaclass=PolyMeta):
     def __init__(self, bytesdata: bytes | memoryview):
         self.buf = memoryview(bytesdata)
 
@@ -77,29 +84,32 @@ class Polygon:
 
     @classmethod
     def from_file(cls, f: BinaryIO) -> Self:
-        num_points = struct.unpack("<i", f.read(struct.calcsize("<i")))[0] - 4
-        poly_bytes = num_points * struct.calcsize("<dd")
+        num_points = struct.unpack(cls._I.format, f.read(cls._I.size))[0] - 4
+        poly_bytes = num_points * cls._DD.size
         return Polygon(f.read(poly_bytes))
 
     @classmethod
     def from_buf(cls, bytesdata: bytes | memoryview) -> Self:
-        num_points = struct.unpack_from("<i", bytesdata[slice(0, None)])[0] - 4
-        poly_bytes = num_points * struct.calcsize("<dd")
-        _slice = slice(4, 4 + poly_bytes)
+        num_points = (
+            struct.unpack_from(cls._I.format, bytesdata[slice(0, cls._I.size)])[0]
+            - cls._I.size
+        )
+        poly_bytes = num_points * cls._DD.size
+        _slice = slice(cls._I.size, cls._I.size + poly_bytes)
         return Polygon(bytesdata[_slice])
 
 
-class Polygons:
+class Polygons(metaclass=PolyMeta):
     def __init__(self, bytesdata: bytes | memoryview):
         self.buf = memoryview(bytesdata)
-        self.num_polys = None  # struct.unpack_from("<i", self.buf[slice(0, 4)])[0]
+        self.num_polys = None
         self.ptr: int = 0
 
     def __iter__(self):
         for k in range(self.num_polys):
             _slice = slice(self.ptr, None)
             poly = Polygon.from_buf(self.buf[_slice])
-            self.ptr += len(poly.buf) + 4
+            self.ptr += len(poly.buf) + self._I.size
             yield poly
 
     @classmethod
