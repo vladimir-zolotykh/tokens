@@ -65,13 +65,7 @@ class Token:
         x = [repr(self.sym)]
         if self.val:
             x.append(repr(self.val))
-        args = ", ".join(x)
-        return f"{type(self).__name__}({args})"
-
-        # if self.val:
-        #     return f"{type(self).__name__}({self.sym}, {self.val})"
-        # else:
-        #     return f"{type(self).__name__}({self.sym})"
+        return f"{type(self).__name__}({', '.join(x)})"
 
 
 def iter_tokens(sexpr: str) -> Iterator[Token]:
