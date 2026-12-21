@@ -25,15 +25,18 @@ class Parser:
 
     def parse(self, sexpr: str) -> Node:
         self.tokens = iter_tokens(sexpr)
+        return self.expr()
 
     def expr(self) -> Node:
-        while tok := self._accept("PLUS", "MINUS"):
+        res = self.term()
+        while tok := self._accept(PLUS, MINUS):
             cls = Plus if tok == PLUS else Minus
             res = cls(res, self.term())
         return res
 
     def term(self) -> Node:
-        while tok := self._accept("MUL", "DIV"):
+        res = self.factor()
+        while tok := self._accept(MUL, DIV):
             cls = Mul if tok == MUL else Div
             res = cls(res, self.factor())
         return res
@@ -46,6 +49,7 @@ class Parser:
             res = Num(float(self.tok.val))
         else:
             raise SyntaxError(f"{self.tok!r}: expected LPAREN or NUM")
+        return res
 
     def _advance(self) -> Token:
         self.toktok = self.tok
