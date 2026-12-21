@@ -3,7 +3,6 @@
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
 import re
-from textwrap import dedent
 
 
 class Symbol:
