@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
 import re
+from textwrap import dedent
 
 
 class Symbol:
@@ -23,7 +24,8 @@ class Symbol:
             return NotImplemented
 
     def __repr__(self) -> str:
-        return f"{type(self).__name__}({self.name}, {self.pat})"
+        # return f"{type(self).__name__}({self.name}, {self.pat})"
+        return f"{type(self).__name__}({self.name!r})"
 
     @classmethod
     def masterpat(cls) -> str:
@@ -60,16 +62,39 @@ class Token:
             return NotImplemented
 
     def __repr__(self) -> str:
+        x = [repr(self.sym)]
         if self.val:
-            return f"{type(self).__name__}({self.sym}, {self.val})"
-        else:
-            return f"{type(self).__name__}({self.sym})"
+            x.append(repr(self.val))
+        args = ", ".join(x)
+        return f"{type(self).__name__}({args})"
+
+        # if self.val:
+        #     return f"{type(self).__name__}({self.sym}, {self.val})"
+        # else:
+        #     return f"{type(self).__name__}({self.sym})"
 
 
 def iter_tokens(sexpr: str) -> Iterator[Token]:
     for match in re.finditer(Symbol.masterpat(), sexpr):
         if (grp := match.lastgroup) != "WS":
-            yield Token(grp, match.group(grp))
+            yield Token(Symbol(grp), match.group(grp))
+
+
+def test_iter_tokens(capsys):
+    for tok in iter_tokens("2 + (3 * 4) + 5"):
+        print(tok)
+    assert capsys.readouterr().out == dedent(
+        """\
+Token(Symbol('NUM'), 2.0)
+Token(Symbol('PLUS'))
+Token(Symbol('LPAREN'))
+Token(Symbol('NUM'), 3.0)
+Token(Symbol('NUM'), 4.0)
+Token(Symbol('RPAREN'))
+Token(Symbol('PLUS'))
+Token(Symbol('NUM'), 5.0)
+"""
+    )
 
 
 if __name__ == "__main__":
