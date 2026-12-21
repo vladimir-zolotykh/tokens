@@ -25,19 +25,20 @@ class Parser:
 
     def parse(self, sexpr: str) -> Node:
         self.tokens = iter_tokens(sexpr)
+        self._advance()
         return self.expr()
 
     def expr(self) -> Node:
         res = self.term()
-        while tok := self._accept(PLUS, MINUS):
-            cls = Plus if tok == PLUS else Minus
+        while self._accept(PLUS, MINUS):
+            cls = Plus if self.toktok == PLUS else Minus
             res = cls(res, self.term())
         return res
 
     def term(self) -> Node:
         res = self.factor()
-        while tok := self._accept(MUL, DIV):
-            cls = Mul if tok == MUL else Div
+        while self._accept(MUL, DIV):
+            cls = Mul if self.toktok == MUL else Div
             res = cls(res, self.factor())
         return res
 
@@ -46,7 +47,7 @@ class Parser:
             res = self.expr()
             self._expect(RPAREN)
         elif self._accept(NUM):
-            res = Num(float(self.tok.val))
+            res = Num(float(self.toktok.val))
         else:
             raise SyntaxError(f"{self.tok!r}: expected LPAREN or NUM")
         return res
@@ -57,7 +58,7 @@ class Parser:
         return self.tok
 
     def _accept(self, *expected: Symbol) -> bool:
-        if self.tok in expected:
+        if self.tok and self.tok.sym in expected:
             self._advance()
             return True
         else:
@@ -66,9 +67,11 @@ class Parser:
     def _expect(self, expected: Symbol) -> None:
         if self.tok != expected:
             raise SyntaxError(f"{self.tok!r}: expected {expected}")
+        self._advance()
 
 
 if __name__ == "__main__":
+    # sexpr: str = "2 * 3"
     sexpr: str = "2 + (3 * 4) + 5"
     n: Node = Parser().parse(sexpr)
     print(n)

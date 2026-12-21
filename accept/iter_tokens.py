@@ -31,14 +31,14 @@ class Symbol:
         return "|".join(rf"(?P<{name}>{sym.pat})" for name, sym in cls._symbols.items())
 
 
-Symbol("NUM", r"\d+")
-Symbol("WS", r"\s+")
-Symbol("LPAREN", r"\(")
-Symbol("RPAREN", r"\)")
-Symbol("PLUS", r"\+")
-Symbol("MINUS", r"-")
-Symbol("MUL", r"\+")
-Symbol("DIV", r"/")
+NUM = Symbol("NUM", r"\d+")
+WS = Symbol("WS", r"\s+")
+LPAREN = Symbol("LPAREN", r"\(")
+RPAREN = Symbol("RPAREN", r"\)")
+PLUS = Symbol("PLUS", r"\+")
+MINUS = Symbol("MINUS", r"-")
+MUL = Symbol("MUL", r"\*")
+DIV = Symbol("DIV", r"/")
 
 
 class Token:
@@ -52,6 +52,8 @@ class Token:
     def __eq__(self, other) -> bool:
         if isinstance(other, type(self)):
             return self.__dict__ == other.__dict__
+        elif isinstance(other, Symbol):
+            return self.sym == other
         elif isinstance(other, str):
             if self.val is None and self.sym.name == other:
                 return True
