@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
+import operator
 
 
 class Node:
@@ -18,6 +19,9 @@ class Num(Node):
         else:
             return NotImplemented
 
+    def __float__(self) -> float:
+        return self.val
+
     def __repr__(self) -> str:
         return f"{type(self).__name__}({self.val})"
 
@@ -33,21 +37,24 @@ class BinaryOp(Node):
         else:
             return NotImplemented
 
+    def __float__(self) -> float:
+        return self._op(float(self.left), float(self.right))
+
     def __repr__(self) -> str:
         return f"{type(self).__name__}({repr(self.left)}, {repr(self.right)})"
 
 
 class Plus(BinaryOp):
-    pass
+    _op = operator.add
 
 
 class Minus(BinaryOp):
-    pass
+    _op = operator.sub
 
 
 class Mul(BinaryOp):
-    pass
+    _op = operator.mul
 
 
 class Div(BinaryOp):
-    pass
+    _op = operator.truediv

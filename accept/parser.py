@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
+import pytest
 from iter_tokens import (
     Symbol,
     Token,
@@ -70,8 +71,19 @@ class Parser:
         self._advance()
 
 
+@pytest.mark.parametrize(
+    "sexpr",
+    [
+        "2 + (3 * 4) + 5",
+    ],
+)
+def test_parser_float(sexpr):
+    expected = eval(sexpr)
+    assert float(Parser().parse(sexpr)) == expected
+
+
 if __name__ == "__main__":
     # sexpr: str = "2 * 3"
     sexpr: str = "2 + (3 * 4) + 5"
     n: Node = Parser().parse(sexpr)
-    print(n)
+    print(float(n))
