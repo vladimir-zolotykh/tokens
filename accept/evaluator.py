@@ -64,7 +64,7 @@ class RenameMeta(type):
         return super().__new__(mcls, clsname, bases, newdict)
 
     @classmethod
-    def __prepare__(mcls, clsname, bases, clsdict):
+    def __prepare__(mcls, clsname, bases, **kwds):
         return MultiDict()
 
 
