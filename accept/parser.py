@@ -50,7 +50,7 @@ class Parser:
         elif self._accept(NUM):
             res = Num(float(self.toktok.val))
         else:
-            raise SyntaxError(f"{self.tok!r}: expected LPAREN or NUM")
+            raise SyntaxError("Expected LPAREN or NUM")
         return res
 
     def _advance(self) -> Token:
@@ -69,6 +69,12 @@ class Parser:
         if self.tok != expected:
             raise SyntaxError(f"{self.tok!r}: expected {expected}")
         self._advance()
+
+
+def test_parser_syntax_error():
+    sexpr = "2 + (3 *"
+    with pytest.raises(SyntaxError, match="Expected LPAREN or NUM"):
+        Parser().parse(sexpr)
 
 
 @pytest.mark.parametrize(
