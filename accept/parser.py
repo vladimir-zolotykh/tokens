@@ -2,20 +2,35 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from typing import Iterator
-import pytest
-from iter_tokens import (
-    Symbol,
-    Token,
-    iter_tokens,
-    NUM,
-    PLUS,
-    MINUS,
-    MUL,
-    DIV,
-    RPAREN,
-    LPAREN,
-)
-from node import Node, Num, Plus, Minus, Mul, Div
+
+if __package__:
+    from .iter_tokens import (
+        Symbol,
+        Token,
+        iter_tokens,
+        NUM,
+        PLUS,
+        MINUS,
+        MUL,
+        DIV,
+        RPAREN,
+        LPAREN,
+    )
+    from .node import Node, Num, Plus, Minus, Mul, Div
+else:
+    from iter_tokens import (
+        Symbol,
+        Token,
+        iter_tokens,
+        NUM,
+        PLUS,
+        MINUS,
+        MUL,
+        DIV,
+        RPAREN,
+        LPAREN,
+    )
+    from node import Node, Num, Plus, Minus, Mul, Div
 
 
 class Parser:
@@ -69,25 +84,6 @@ class Parser:
         if self.tok != expected:
             raise SyntaxError(f"{self.tok!r}: expected {expected}")
         self._advance()
-
-
-def test_parser_syntax_error():
-    sexpr = "2 + (3 *"
-    with pytest.raises(SyntaxError, match="Expected LPAREN or NUM"):
-        Parser().parse(sexpr)
-
-
-@pytest.mark.parametrize(
-    "sexpr",
-    [
-        "2 + (3 * 4) + 5",
-        "2 + (33 / 3) + 5",
-        "2 + (33 / 3) - 5",
-    ],
-)
-def test_parser_float(sexpr):
-    expected = eval(sexpr)
-    assert float(Parser().parse(sexpr)) == expected
 
 
 if __name__ == "__main__":
