@@ -75,6 +75,8 @@ class Parser:
     "sexpr",
     [
         "2 + (3 * 4) + 5",
+        "2 + (33 / 3) + 5",
+        "2 + (33 / 3) - 5",
     ],
 )
 def test_parser_float(sexpr):
