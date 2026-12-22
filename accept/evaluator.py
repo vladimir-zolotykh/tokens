@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from parser import Parser
-from node import Node
+from node import Node, Num, Plus, Minus, Mul, Div
 
 
 class Visitor:
@@ -17,19 +17,19 @@ class Visitor:
 
 
 class Evaluator(Visitor):
-    def visit_Num(self, n: Node) -> Node:
+    def visit_Num(self, n: Num) -> Node:
         return float(n.val)
 
-    def visit_Plus(self, n: Node) -> float:
+    def visit_Plus(self, n: Plus) -> float:
         return self.visit(n.left) + self.visit(n.right)
 
-    def visit_Minus(self, n: Node) -> Node:
+    def visit_Minus(self, n: Minus) -> Node:
         return self.visit(n.left) - self.visit(n.right)
 
-    def visit_Mul(self, n: Node) -> Node:
+    def visit_Mul(self, n: Mul) -> Node:
         return self.visit(n.left) * self.visit(n.right)
 
-    def visit_Div(self, n: Node) -> Node:
+    def visit_Div(self, n: Div) -> Node:
         return self.visit(n.left) / self.visit(n.right)
 
 
