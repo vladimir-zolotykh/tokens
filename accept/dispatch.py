@@ -10,7 +10,7 @@ class MultiDict(dict):
         if key[:2] == "__" and key[-2:] == "__":
             super().__setitem__(key, val)
         else:
-            mm = self.setdefault(key, MultiMethod)
+            mm = self.setdefault(key, MultiMethod())
             mm.register(val)
             super().__setitem__(key, mm)
 
@@ -29,7 +29,7 @@ class MultiMethod:
                 raise TypeError(f"{parm.name}: all parameters must be annotated")
             if parm.default is not _empty:
                 self.methods[typ] = func
-            typ = typ + parm.annotation
+            typ = typ + (parm.annotation,)
         self.methods[typ] = func
 
     def __get__(self, instance, owner=None):
@@ -39,7 +39,7 @@ class MultiMethod:
 
     def __call__(self, *args):
         typ = tuple(type(a) for a in args[1:])
-        return self.methods[typ]
+        return self.methods[typ](*args)
 
 
 class MultiMeta(type):
