@@ -5,7 +5,7 @@ from node import Node, Num, Plus, Minus, Mul, Div
 from parser import Parser
 
 
-class Visitor:
+class Evaluator:
     def visit(self, n: Node) -> float:
         name = f"visit_{type(n).__name__}"
 
@@ -15,8 +15,6 @@ class Visitor:
         method = getattr(self, name, visit_generic)
         return method(n)
 
-
-class Evaluator(Visitor):
     def visit_Num(self, n: Num) -> float:
         return n.val
 
