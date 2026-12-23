@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from types import MethodType
+from functools import wraps
 from inspect import signature, _empty
 
 
@@ -48,17 +49,39 @@ class MultiMeta(type):
         return MultiDict()
 
 
+def show_types(func):
+    sig = signature(func)
+    typ = []
+
+    @wraps(func)
+    def wrapper(*args):
+        bound = sig.bind(*args)
+        for name, parm in sig.parameters.items():
+            if name == "self":
+                continue
+            if parm.default is not _empty and name not in bound.arguments:
+                typ.append(f"{parm.annotation.__name__}[{parm.default}]")
+            else:
+                typ.append(parm.annotation.__name__)
+
+        print(f"{func.__name__}-{'-'.join(typ)}{args[1:]}")
+        res = func(*args)
+        return res
+
+    return wrapper
+
+
 class Box(metaclass=MultiMeta):
+    @show_types
     def add(self, x: int, y: int) -> int:
-        print(f"add-int-int({x}, {y})")
         return x + y
 
+    @show_types
     def add(self, x: float, y: float = 3.2) -> float:  # noqa: F811
-        print(f"add-float-float[3.2]({x}, {y})")
         return x + y
 
+    @show_types
     def add(self, x: str, y: str) -> str:  # noqa: F811
-        print(f"add-str-str({x}, {y})")
         return x + y
 
 
