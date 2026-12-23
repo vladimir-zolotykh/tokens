@@ -51,18 +51,19 @@ class MultiMeta(type):
 
 def show_types(func):
     sig = signature(func)
-    typ = []
 
     @wraps(func)
     def wrapper(*args):
         bound = sig.bind(*args)
-        for name, parm in sig.parameters.items():
-            if name == "self":
-                continue
-            if parm.default is not _empty and name not in bound.arguments:
-                typ.append(f"{parm.annotation.__name__}[{parm.default}]")
-            else:
-                typ.append(parm.annotation.__name__)
+        typ = [
+            (
+                f"{parm.annotation.__name__}[{parm.default}]"
+                if (parm.default is not _empty and name not in bound.arguments)
+                else parm.annotation.__name__
+            )
+            for name, parm in sig.parameters.items()
+            if name != "self"
+        ]
 
         print(f"{func.__name__}-{'-'.join(typ)}{args[1:]}")
         res = func(*args)
