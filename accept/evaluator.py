@@ -5,6 +5,7 @@ from itertools import islice
 from inspect import signature
 from parser import Parser
 from node import Node, Num, Plus, Minus, Mul, Div
+from dispatch import MultiMeta
 
 
 class Visitor:
@@ -85,7 +86,25 @@ class EvaluatorX(metaclass=RenameMeta):
         return self.visit(n.left) / self.visit(n.right)
 
 
+class EvaluatorY(metaclass=MultiMeta):
+    def visit(self, n: Num) -> Node:
+        return float(n.val)
+
+    def visit(self, n: Plus) -> float:  # noqa: F811
+        return self.visit(n.left) + self.visit(n.right)
+
+    def visit(self, n: Minus) -> Node:  # noqa: F811
+        return self.visit(n.left) - self.visit(n.right)
+
+    def visit(self, n: Mul) -> Node:  # noqa: F811
+        return self.visit(n.left) * self.visit(n.right)
+
+    def visit(self, n: Div) -> Node:  # noqa: F811
+        return self.visit(n.left) / self.visit(n.right)
+
+
 if __name__ == "__main__":
     n: Node = Parser().parse("2 + (3 * 4) + 5")
     print(Evaluator().visit(n))
     print(EvaluatorX().visit(n))
+    print(EvaluatorY().visit(n))
