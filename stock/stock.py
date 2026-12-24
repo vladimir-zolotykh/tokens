@@ -99,5 +99,20 @@ def test_shares():
         s.shares = -50
 
 
+def test_price():
+    class S:
+        def __init__(self, price):
+            self.price = price
+
+        price = UnsignedFloat()
+
+    s = S(91.1)
+    assert s.price == 91.1
+    with pytest.raises(TypeError, match="must be of type <class 'float'>"):
+        s.price = "too expensive"
+    with pytest.raises(ValueError, match="must be unsigned"):
+        s.price = -133.00
+
+
 if __name__ == "__main__":
     s = Stock("ACME", 50, 91.1)
