@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 from abc import ABC, abstractmethod
+import pytest
 
 
 class Field(ABC):
@@ -54,7 +55,7 @@ class Sized(Field):
 class Unsigned(Field):
     def validate(self, val):
         if val < 0:
-            raise ValueError(f"{val!r} must be unsigned")
+            raise ValueError(f"{val!r}: must be unsigned")
         super().validate(val)
 
 
@@ -80,6 +81,22 @@ class Stock:
         self.name = name
         self.shares = shares
         self.price = price
+
+
+def test_shares():
+    class S:
+        def __init__(self, shares):
+            self.shares = shares
+
+        shares = UnsignedInteger()
+
+    s = S(50)
+    assert s.shares == 50
+    with pytest.raises(TypeError, match="must be of type <class 'int'>"):
+        s.shares = "cheap"
+    s = S(50)
+    with pytest.raises(ValueError, match="must be unsigned"):
+        s.shares = -50
 
 
 if __name__ == "__main__":
