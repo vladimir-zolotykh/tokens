@@ -15,7 +15,7 @@ class Field(ABC):
 
     def __set__(self, instance, val):
         self.validate(val)
-        setattr(instance, self.name)
+        setattr(instance, self.name, val)
 
     @abstractmethod
     def validate(self, val):
