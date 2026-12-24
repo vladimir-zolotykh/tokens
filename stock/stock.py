@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# PYTHON_ARGCOMPLETE_OK
+from abc import ABC, abstractmethod
+
+
+class Field(ABC):
+    def __set_name__(self, owner, name):
+        self.name = f"_{name}"
+
+    def __get__(self, instance, owner=None):
+        if instance is None:
+            return self
+        return getattr(instance, self.name)
+
+    def __set__(self, instance, val):
+        self.validate(val)
+        setattr(instance, self.name)
+
+    @abstractmethod
+    def validate(self, val):
+        pass
+
+
+class Typed(Field):
+    def validate(self, val):
+        if not isinstance(val, self.expected):
+            raise TypeError(f"{val!r}: must be of type {self.expected}")
+        super().validate(val)
+
+
+class Integer(Typed):
+    expected = int
+
+
+class Float(Typed):
+    expected = float
+
+
+class String(Typed):
+    expected = str
+
+
+class Sized(Field):
+    def __init__(self, size=8):
+        self.size = size
+
+    def validate(self, val):
+        if len(val) > self.size:
+            raise ValueError(f"{val!r} must not exceed {self.size} characters")
+        super().validate(val)
+
+
+class Unsigned(Field):
+    def validate(self, val):
+        if val < 0:
+            raise ValueError(f"{val!r} must be unsigned")
+        super().validate(val)
+
+
+class SizedString(String, Sized):
+    pass
+
+
+class UnsignedInteger(Integer, Unsigned):
+    pass
+
+
+class UnsignedFloat(Float, Unsigned):
+    pass
+
+
+class Stock:
+    # Specify constraints
+    name = SizedString(size=8)
+    shares = UnsignedInteger()
+    price = UnsignedFloat()
+
+    def __init__(self, name, shares, price):
+        self.name = name
+        self.shares = shares
+        self.price = price
+
+
+if __name__ == "__main__":
+    s = Stock("ACME", 50, 91.1)
