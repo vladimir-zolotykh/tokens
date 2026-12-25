@@ -45,9 +45,9 @@ def iter_pat(lines: Iterator[str], pat: str) -> Iterator[str]:
 parser = argparse.ArgumentParser(
     description="datapipe", formatter_class=argparse.ArgumentDefaultsHelpFormatter
 )
-parser.add_argument("--top-dir", default="www")
-parser.add_argument("--path-pat", default="IEH")
-parser.add_argument("--line-pat", default="IEH")
+parser.add_argument("--top-dir", default="www", help="Top dir")
+parser.add_argument("--path-pat", default=".*", help="Regex pattern for path")
+parser.add_argument("--line-pat", default=".*", help="Regex pattern for line")
 
 if __name__ == "__main__":
     argcomplete.autocomplete(parser)
