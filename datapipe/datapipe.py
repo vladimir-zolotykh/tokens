@@ -67,6 +67,21 @@ def datapipe(args: argparse.Namespace) -> Iterator[str]:
     )
 
 
+def test_datapipe_count_bytes_IEH():
+    args = parser.parse_args(["--line-pat", "IEH", "--path-pat", "IEH"])
+
+    # >>> ss.rsplit(None, 1)[1]
+    # '133'
+    def cnt(line):
+        try:
+            return float(line.rsplit(None, 1)[1])
+        except ValueError:
+            return 0
+
+    total = sum(cnt(line) for line in datapipe(args))
+    assert total == 99542.0
+
+
 def test_datapipe_IEH(capsys):
     args = parser.parse_args(["--line-pat", "IEH", "--path-pat", "IEH"])
     for line in datapipe(args):
