@@ -53,9 +53,8 @@ parser.add_argument("--line-pat", default=".*", help="Regex pattern for line")
 argcomplete.autocomplete(parser)
 
 
-def test_datapipe_IEH(capsys):
-    args = parser.parse_args(["--line-pat", "IEH", "--path-pat", "IEH"])
-    for line in iter_pat(
+def datapipe(args: argparse.Namespace) -> Iterator[str]:
+    yield from iter_pat(
         iter_line(
             iter_open(
                 iter_path(
@@ -65,7 +64,12 @@ def test_datapipe_IEH(capsys):
             ),
         ),
         args.line_pat,
-    ):
+    )
+
+
+def test_datapipe_IEH(capsys):
+    args = parser.parse_args(["--line-pat", "IEH", "--path-pat", "IEH"])
+    for line in datapipe(args):
         print(line, end="")
     assert capsys.readouterr().out == dedent(
         """\
