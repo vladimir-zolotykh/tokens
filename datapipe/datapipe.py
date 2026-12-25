@@ -10,6 +10,7 @@ import bz2
 import argparse
 import argcomplete
 from textwrap import dedent
+from io import StringIO
 
 
 def iter_path(top: Path, path_pat: str) -> Iterator[Path]:
@@ -73,6 +74,27 @@ def test_datapipe_IEH(capsys):
 122.117.168.219 - - [24/Feb/2008:02:22:06 -0600] "GET /ply/ IEHHTTP/1.1" 304 -
 """
     )
+
+
+def test_datapipe_total(capsys):
+    args = parser.parse_args([])
+    for line in iter_pat(
+        iter_line(
+            iter_open(
+                iter_path(
+                    args.top_dir,
+                    args.path_pat,
+                ),
+            ),
+        ),
+        args.line_pat,
+    ):
+        print(line, end="")
+
+    def count_lines(buf):
+        return sum(1 for _ in StringIO(buf).readlines())
+
+    assert count_lines(capsys.readouterr().out) == 51086
 
 
 if __name__ == "__main__":
