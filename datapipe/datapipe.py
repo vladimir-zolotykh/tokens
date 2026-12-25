@@ -15,7 +15,7 @@ import argcomplete
 def iter_path(top: Path, path_pat: str) -> Iterator[Path]:
     for dirpath, dirnames, filenames in os.walk(top):
         for name in filenames:
-            if fnmatch(name, path_pat):
+            if re.search(path_pat, name):
                 yield Path(os.path.join(dirpath, name))
 
 
@@ -52,5 +52,15 @@ parser.add_argument("--line-pat", default="IEH")
 if __name__ == "__main__":
     argcomplete.autocomplete(parser)
     args = parser.parse_args()
-    for line in iter_pat(iter_line(iter_open(iter_path(args.topdir, args.path_pat)))):
-        print(line)
+    for line in iter_pat(
+        iter_line(
+            iter_open(
+                iter_path(
+                    args.top_dir,
+                    args.path_pat,
+                ),
+            ),
+        ),
+        args.line_pat,
+    ):
+        print(line, end="")
