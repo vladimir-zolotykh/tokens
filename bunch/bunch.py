@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# PYTHON_ARGCOMPLETE_OK
+import warnings
+
+
+class BunchMeta(type):
+    def __new__(mcls, clsname, bases, clsdict):
+        defaults = {}
+
+        def __init__(self, **kwargs):
+            for key, val in defaults:
+                setattr(
+                    self, key, defaults[key] if key in defaults else kwargs.pop(key)
+                )
+            if kwargs:
+                warnings.warn(f"{kwargs}: was never used")
+
+        def __repr__(self) -> str:
+            args = [
+                f"{key}={val2}"
+                for key, val in defaults.items()
+                if (val2 := getattr(self, key)) != val
+            ]
+            return ", ".join(args)
+
+        newdict = {"__slots__": [], "__init__": __init__, "__repr__": __repr__}
+        for key, val in clsdict.items():
+            if key[:2] == "__" and key[-2:] == "__":
+                if key in newdict:
+                    raise TypeError(f"Cannot overwrite {key!r}")
+                else:
+                    newdict[key] = val
+            if callable(val):
+                warnings.warn(f"{key!r}: methods are not supported")
+            defaults[key] = val
+        newdict["__slots__"] = defaults
+
+        return super().__new__(mcls, clsname, bases, newdict)
+
+
+class Bunch(metaclass=BunchMeta):
+    pass
+
+
+class Point(Bunch):
+    x = 0.0
+    y = 0.0
+    color = "yellow"
+
+
+if __name__ == "__main__":
+    p = Point()
+    print(p)
