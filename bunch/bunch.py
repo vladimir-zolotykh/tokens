@@ -12,7 +12,8 @@ class BunchMeta(type):
             for key, val in defaults.items():
                 setattr(self, key, kwargs.pop(key) if key in kwargs else defaults[key])
             if kwargs:
-                warnings.warn(f"{kwargs}: was never used")
+                kw = ", ".join(f"{a!r}" for a in kwargs)
+                warnings.warn(f"{kw}: was never used")
 
         def __repr__(self) -> str:
             args = [
