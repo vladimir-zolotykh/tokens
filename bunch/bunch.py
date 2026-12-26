@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # PYTHON_ARGCOMPLETE_OK
 import warnings
+import pytest
 
 
 class BunchMeta(type):
@@ -47,6 +48,11 @@ class Point(Bunch):
     x = 0.0
     y = 0.0
     color = "yellow"
+
+
+def test_bunch_generated_init():
+    with pytest.raises(UserWarning, match="'z': was never used"):
+        Point(z=12)
 
 
 def test_bunch_point():
