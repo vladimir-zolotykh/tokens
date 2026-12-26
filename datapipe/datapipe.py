@@ -9,8 +9,6 @@ import gzip
 import bz2
 import argparse
 import argcomplete
-from textwrap import dedent
-from io import StringIO
 
 
 def iter_path(top: Path, path_pat: str) -> Iterator[Path]:
