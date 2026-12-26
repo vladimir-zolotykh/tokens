@@ -55,6 +55,14 @@ def test_bunch_generated_init():
         Point(z=12)
 
 
+def test_bunch_cannot_overwrite():
+    with pytest.raises(TypeError, match="Cannot overwrite '__init__'"):
+
+        class P(Bunch):
+            def __init__():
+                pass
+
+
 def test_bunch_point():
     p = Point()
     assert str(p) == "Point()"
