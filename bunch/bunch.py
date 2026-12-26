@@ -9,7 +9,7 @@ class BunchMeta(type):
         defaults = {}
 
         def __init__(self, **kwargs):
-            for key, val in defaults:
+            for key, val in defaults.items():
                 setattr(
                     self, key, defaults[key] if key in defaults else kwargs.pop(key)
                 )
@@ -22,7 +22,7 @@ class BunchMeta(type):
                 for key, val in defaults.items()
                 if (val2 := getattr(self, key)) != val
             ]
-            return ", ".join(args)
+            return f'{type(self).__name__}({", ".join(args)})'
 
         newdict = {"__slots__": [], "__init__": __init__, "__repr__": __repr__}
         for key, val in clsdict.items():
@@ -31,9 +31,10 @@ class BunchMeta(type):
                     raise TypeError(f"Cannot overwrite {key!r}")
                 else:
                     newdict[key] = val
-            if callable(val):
+            elif callable(val):
                 warnings.warn(f"{key!r}: methods are not supported")
-            defaults[key] = val
+            else:
+                defaults[key] = val
         newdict["__slots__"] = defaults
 
         return super().__new__(mcls, clsname, bases, newdict)
