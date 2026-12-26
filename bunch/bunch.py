@@ -10,9 +10,7 @@ class BunchMeta(type):
 
         def __init__(self, **kwargs):
             for key, val in defaults.items():
-                setattr(
-                    self, key, defaults[key] if key in defaults else kwargs.pop(key)
-                )
+                setattr(self, key, kwargs.pop(key) if key in kwargs else defaults[key])
             if kwargs:
                 warnings.warn(f"{kwargs}: was never used")
 
@@ -51,5 +49,5 @@ class Point(Bunch):
 
 
 if __name__ == "__main__":
-    p = Point()
+    p = Point(color="red")
     print(p)
