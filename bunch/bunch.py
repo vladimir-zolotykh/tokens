@@ -16,7 +16,7 @@ class BunchMeta(type):
 
         def __repr__(self) -> str:
             args = [
-                f"{key}={val2}"
+                f"{key}={val2!r}"
                 for key, val in defaults.items()
                 if (val2 := getattr(self, key)) != val
             ]
@@ -46,6 +46,13 @@ class Point(Bunch):
     x = 0.0
     y = 0.0
     color = "yellow"
+
+
+def test_bunch_point():
+    p = Point()
+    assert str(p) == "Point()"
+    p = Point(color="red")
+    assert str(p) == "Point(color='red')"
 
 
 if __name__ == "__main__":
